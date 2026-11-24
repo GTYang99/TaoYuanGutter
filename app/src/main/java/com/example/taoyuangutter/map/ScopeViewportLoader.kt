@@ -29,13 +29,15 @@ class ScopeViewportLoader(
         token: String,
         filters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
     ): ApiResult<ScopeLoadResult> {
-        val bounds = visibleBoundsOrNull()
-            ?: return ApiResult.Error(message = "Map not ready")
+        val filtersActive = filters.hasAnyFilters()
+        val visibleBounds = if (filtersActive) null else visibleBoundsOrNull()
+        val bounds = boundsForQuery(filters, visibleBounds)
+        if (!filtersActive && bounds == null) return ApiResult.Error(message = "Map not ready")
         return when (val result = repository.getGuttersByScope(
-            minLat = bounds.minLat,
-            maxLat = bounds.maxLat,
-            minLng = bounds.minLng,
-            maxLng = bounds.maxLng,
+            minLat = bounds?.minLat,
+            maxLat = bounds?.maxLat,
+            minLng = bounds?.minLng,
+            maxLng = bounds?.maxLng,
             token = token,
             filters = filters
         )) {
@@ -52,4 +54,11 @@ class ScopeViewportLoader(
         val minLng: Double,
         val maxLng: Double
     )
+
+    companion object {
+        internal fun boundsForQuery(
+            filters: ScopeSearchFilters,
+            visibleBounds: VisibleBounds?
+        ): VisibleBounds? = if (filters.hasAnyFilters()) null else visibleBounds
+    }
 }

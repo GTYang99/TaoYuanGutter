@@ -1,3 +1,60 @@
+# Plan Review — Iteration 4
+
+Task: feat-1124
+Reviewer: Plan Critic Agent
+Review Date: 2026-11-24
+**Result: APPROVED**
+
+## Summary
+
+The revised plan addresses all four user corrections. It preserves viewport bounds for unfiltered requests, omits all four bounds whenever applied filters are nonempty, and covers the visual sizing, label placement, and swipe-to-full behavior. Filter-only backend compatibility is explicitly retained as a verification gate.
+
+## Review Checklist
+
+| Item | Result | Notes |
+|---|---|---|
+| Requirement understood | PASS | The latest user corrections supersede the earlier bounds-plus-filters decision. |
+| Acceptance Criteria complete | PASS | AC-001, AC-002, AC-004, and AC-008 trace the four corrections. |
+| Repository analysis complete | PASS | Retrofit query parameters, scope loader, dynamic text fields, button layout, and sheet behavior are identified. |
+| Architecture impact reasonable | PASS | Changes reuse the current repository/loader and BottomSheetBehavior. |
+| Affected modules identified | PASS | API, scope loader, search sheet/layout, and focused tests are listed. |
+| Dependencies identified | PASS | No new dependencies; backend support for filter-only requests remains unverified. |
+| Risks evaluated | PASS | Backend bounds requirement and nested-scroll/drag interaction are called out. |
+| Test Plan complete | PASS | JVM bounds policy, build, backend trace, and device interaction checks are mapped. |
+| Regression Plan complete | PASS | Unfiltered bounds, filtered no-bounds requests, result scrolling, and existing map behavior are included. |
+| Open Questions documented | PASS | No product decision remains; server compatibility is a verification gate. |
+| Implementation steps actionable | PASS | The plan specifies the active-filter branch, equal button dimensions, labels above fields, and half-expanded sheet. |
+| Task size appropriate | PASS | Corrections stay within the feat-1124 search flow. |
+| Rollback strategy | PASS | Revert the correction commit; no data migration. |
+
+## Findings
+
+### Suggestion — AC-002 query groups
+
+Severity: **Suggestion**
+Category: Acceptance criteria clarity
+Description: “Selected indexed filter keys” could be read as excluding the text, date, or single-choice groups.
+Planning Response: AC-002 now names text, date, single-choice, and indexed multi-select keys explicitly.
+Status: **Resolved**
+
+## Blocking Issues
+
+None.
+
+## Decision
+
+**APPROVED.** Implementation may proceed on `codex/feat/feat-1124` from committed base `6324ea5e`. Backend acceptance of filter-only requests remains a verification gate and is not claimed by this review.
+
+## Next Action
+
+Implementation.
+
+## State Update
+
+`phase: plan_review`; `status: approved`; `plan_review.result: APPROVED`; `iteration: 4`; `next_action: implementation`.
+
+---
+
 # Plan Review — Iteration 3
 
 Task: feat-1124  

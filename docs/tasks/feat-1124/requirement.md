@@ -9,31 +9,33 @@
 
 ## Functional Requirements
 - Show a filter button on the online main map; hide and disable it offline. Show a red, white-text badge containing the retained search result count while filtering is active.
+- Keep the Clear and Search buttons the same outer width and height. Show the SPI_NUM and XY_NUM labels above their text fields so neither label overlaps the field outline or hint.
 - Provide these fields from the Markdown: SPI_NUM and XY_NUM text; start/end dates; multi-select SPI_STATE, SPI_TYP, town_code, urban_planning_code, MAT_TYP, structural damage level, with select all/deselect all; single-choice silt presence and hanging pipeline. Use the exact labels/codes and state colors recorded in `filter-options.md`. Empty multi-select means no restriction; show selected labels and overflow `+x`.
-- Query `/api/v1/map/scopeSearch` with existing `minLat/maxLat/minLng/maxLng` and nonempty `filters[...]`. Indexed multi-select values start at zero. Mapping: `SPI_NUM`, `XY_NUM`; `date[start_date]`, `date[end_date]`; `SPI_STATE` 1 completed/2 correction/3 import coordinates/4 draw; `SPI_TYP` 1 clear U/2 covered U/3 combined L and covered/4 other; `town_code`; `urban_planning_code`; `MAT_TYP` 1 concrete/2 gravel/3 brick; corrected `IS_SILT` 0 否/1 是 for 淤積程度; corrected `IS_BROKEN` 0 無/1 輕度/2 嚴重 for 溝體結構受損; `IS_HANGING` 0 否/1 是. Text matching is delegated to backend.
+- Query `/api/v1/map/scopeSearch` using either visible bounds or nonempty `filters[...]`: unfiltered viewport queries send `minLat/maxLat/minLng/maxLng`; whenever at least one applied filter is present, omit all four bounds and send only the selected filters. Indexed multi-select values start at zero. Mapping: `SPI_NUM`, `XY_NUM`; `date[start_date]`, `date[end_date]`; `SPI_STATE` 1 completed/2 correction/3 import coordinates/4 draw; `SPI_TYP` 1 clear U/2 covered U/3 combined L and covered/4 other; `town_code`; `urban_planning_code`; `MAT_TYP` 1 concrete/2 gravel/3 brick; corrected `IS_SILT` 0 否/1 是 for 淤積程度; corrected `IS_BROKEN` 0 無/1 輕度/2 嚴重 for 溝體結構受損; `IS_HANGING` 0 否/1 是. Text matching is delegated to backend.
 - Date picker displays Taiwan dates, swaps reverse selected dates in UI, accepts either endpoint alone, converts to UTC, and includes the whole end day.
 - Filter and results are independently collapsible sections. Without an active search, open conditions expanded; with active search, open results expanded. Closing without Search retains draft choices. Search shows loading and prevents duplicate submissions.
+- With an active search, the results sheet opens in a partially expanded state and supports an upward swipe to full-screen; the sheet remains draggable while its result list scrolls.
 - Successful nonempty search replaces existing scope lines and list, in API order. Show count computed by frontend from retained features; results columns are SPI_NUM, status and Inspect. State 1–4 displays the confirmed labels with distinct styling from `filter-options.md`. Skip rows lacking SPI_NUM; show fallback status for missing state. A row with SPI_NUM but no drawable map line stays in the list and count; disable Inspect and display a reason explaining why it cannot be inspected. Use a scrollable, virtualized list.
 - Inspect from a result focuses and highlights the gutter on the map and opens the existing inspect flow. Returning goes to map; filter choices and list remain available from the map button.
-- While applied filters are active, all viewport reloads include them and refresh map/list/count together. On empty success preserve prior map/list/count and Toast `本次搜尋無條件內資料`; if no prior result, map remains empty. On query error preserve prior content and show a reason Dialog; on token expiration follow existing login path.
+- While applied filters are active, all viewport-triggered reloads send those filters without visible-bound parameters and refresh map/list/count together. On empty success preserve prior map/list/count and Toast `本次搜尋無條件內資料`; if no prior result, map remains empty. On query error preserve prior content and show a reason Dialog; on token expiration follow existing login path.
 - Clear removes all conditions and immediately reloads the unfiltered visible scope. If that reload fails, preserve the prior map/list and show error. Applied filters/results are scoped to the current valid token; no persistence across a new login is required.
 
 ## Non-functional Requirements
 - Preserve current map layer visibility, authorization, inspect and load indicator behavior; keep long result lists responsive.
 
 ## Acceptance Criteria
-- AC-001: Online map offers the filter button and two collapsible sections with the specified fields and selection display; offline map hides/disables the button.
-- AC-002: Search serializes viewport bounds plus only selected indexed filter keys and exact confirmed option codes; empty selections are omitted.
+- AC-001: Online map offers the filter button and two collapsible sections with the specified fields and selection display; offline map hides/disables the button. Clear and Search buttons have matching outer dimensions. SPI_NUM and XY_NUM labels are above and visually separate from their text fields.
+- AC-002: Unfiltered viewport requests serialize visible bounds and no condition filters. Requests with one or more applied filters serialize the selected text keys, date keys, single-choice keys, and indexed multi-select keys with exact confirmed codes, and omit `minLat`, `maxLat`, `minLng`, and `maxLng`; empty selections are omitted.
 - AC-003: Taiwan dates swap when reversed, support either endpoint, and serialize UTC with inclusive end day.
-- AC-004: Nonempty success atomically updates map lines, result rows and feature-derived count; applied filters remain on subsequent viewport queries, with API order preserved.
+- AC-004: Nonempty success atomically updates map lines, result rows and feature-derived count; applied filters remain on subsequent viewport-triggered queries without bounds, with API order preserved.
 - AC-005: List displays specified columns and distinct state styles, skips rows without SPI_NUM and labels missing state. Rows with a drawable line can Inspect, focus/highlight and launch existing inspection; returning preserves search state. Rows with SPI_NUM but no drawable line remain listed and counted, with disabled Inspect and a visible explanation.
 - AC-006: Empty success preserves previous map/list/count and shows exact Toast; first empty result keeps empty map; API failure preserves content and shows reason Dialog; 401 follows existing login handling.
 - AC-007: Clear immediately reloads unfiltered viewport, with prior visible results preserved on failure; draft choices persist across sheet close; active state persists only for current token.
-- AC-008: Badge shows currently retained list count, including identifiable nondrawable rows, while filtering is active; reopening sheet expands results with active search and conditions without it; result scrolling and loading/duplicate submission handling work.
+- AC-008: Badge shows currently retained list count, including identifiable nondrawable rows, while filtering is active; reopening sheet expands results with active search and conditions without it; active results open partially expanded and can be swiped to full-screen; result scrolling and loading/duplicate submission handling work.
 
 ## Constraints
 - Images provide style, not additional fields. No pagination or backend total field is assumed. No changes to production form field mappings.
 - The existing working tree has unrelated modified `gradle/libs.versions.toml` and untracked `app/release/`; preserve both. Implementation branch/commit belongs to a later phase.
 
 ## Open Questions
-- None for Planning. Corrected search filter codes and date semantics must be checked with backend integration evidence before verification PASS.
+- Backend must confirm that `/api/v1/map/scopeSearch` accepts filter-only requests without bounds, as well as the corrected search codes and date semantics, before verification can claim integration PASS.

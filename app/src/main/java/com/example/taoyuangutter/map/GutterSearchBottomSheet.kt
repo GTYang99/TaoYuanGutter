@@ -80,6 +80,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             publishDraft()
             setResultsExpanded(true)
             host.onSearchRequested(draft)
+            if (host.isSearchActive()) setSheetState(BottomSheetBehavior.STATE_HALF_EXPANDED)
         }
         buildConditionFields()
         setConditionsExpanded(!host.isSearchActive())
@@ -95,8 +96,14 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             sheet.requestLayout()
             BottomSheetBehavior.from(sheet).apply {
                 isFitToContents = false
-                skipCollapsed = true
-                state = BottomSheetBehavior.STATE_EXPANDED
+                halfExpandedRatio = ACTIVE_RESULTS_HALF_EXPANDED_RATIO
+                isDraggable = true
+                skipCollapsed = false
+                state = if (host()?.isSearchActive() == true) {
+                    BottomSheetBehavior.STATE_HALF_EXPANDED
+                } else {
+                    BottomSheetBehavior.STATE_EXPANDED
+                }
             }
         }
     }
@@ -179,9 +186,18 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun addTextField(label: String, value: String, hint: String, onChanged: (String) -> Unit) {
+        val context = requireContext()
+        val title = TextView(context).apply {
+            text = label
+            textSize = 13f
+            setTextColor(context.getColor(R.color.textColorSecondary))
+            layoutParams = verticalLayoutParams(top = 4, bottom = 2)
+        }
+        binding.llConditionFields.addView(title)
+
         val inputLayout = TextInputLayout(requireContext()).apply {
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
-            this.hint = label
+            isHintEnabled = false
             layoutParams = verticalLayoutParams(bottom = 8)
         }
         val editText = TextInputEditText(inputLayout.context).apply {
@@ -197,6 +213,13 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
         binding.llConditionFields.addView(inputLayout)
+    }
+
+    private fun setSheetState(state: Int) {
+        val sheet = (dialog as? BottomSheetDialog)
+            ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?: return
+        BottomSheetBehavior.from(sheet).state = state
     }
 
     private fun addDateField() {
@@ -399,6 +422,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "GutterSearchBottomSheet"
+        private const val ACTIVE_RESULTS_HALF_EXPANDED_RATIO = 0.82f
         private val TAIWAN_ZONE: ZoneId = ZoneId.of("Asia/Taipei")
         private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd", Locale.TAIWAN)
     }

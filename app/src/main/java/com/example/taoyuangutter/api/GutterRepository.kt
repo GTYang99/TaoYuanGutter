@@ -281,23 +281,23 @@ class GutterRepository(
         }
     }
 
-    // ── 取得側溝座標（依可視範圍）────────────────────────────────────────
+    // ── 依範圍或條件取得側溝座標────────────────────────────────────────
 
     /**
-     * 依地圖可視範圍查詢側溝 GeoJSON 線段。
+     * 依地圖可視範圍或搜尋條件查詢側溝 GeoJSON 線段。
      *
-     * @param minLat 可視範圍最小緯度
-     * @param maxLat 可視範圍最大緯度
-     * @param minLng 可視範圍最小經度
-     * @param maxLng 可視範圍最大經度
+     * @param minLat 可視範圍最小緯度；有條件篩選時省略
+     * @param maxLat 可視範圍最大緯度；有條件篩選時省略
+     * @param minLng 可視範圍最小經度；有條件篩選時省略
+     * @param maxLng 可視範圍最大經度；有條件篩選時省略
      * @return [ApiResult.Success] 含 [ScopeSearchResponse]（features 可能為空 list）；
      *         [ApiResult.Error]   含錯誤訊息
      */
     suspend fun getGuttersByScope(
-        minLat: Double,
-        maxLat: Double,
-        minLng: Double,
-        maxLng: Double,
+        minLat: Double?,
+        maxLat: Double?,
+        minLng: Double?,
+        maxLng: Double?,
         token: String,
         filters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
     ): ApiResult<ScopeSearchResponse> {

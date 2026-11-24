@@ -94,19 +94,19 @@ interface GutterApiService {
      *
      * GET /api/v1/map/scopeSearch
      *
-     * @param minLat 最小緯度
-     * @param maxLat 最大緯度
-     * @param minLng 最小經度
-     * @param maxLng 最大經度
+     * @param minLat 最小緯度；條件篩選查詢不傳送
+     * @param maxLat 最大緯度；條件篩選查詢不傳送
+     * @param minLng 最小經度；條件篩選查詢不傳送
+     * @param maxLng 最大經度；條件篩選查詢不傳送
      *
      * Response: [ScopeSearchResponse]
      */
     @GET("api/v1/map/scopeSearch")
     suspend fun getScopeSearch(
-        @Query("minLat") minLat: Double,
-        @Query("maxLat") maxLat: Double,
-        @Query("minLng") minLng: Double,
-        @Query("maxLng") maxLng: Double,
+        @Query("minLat") minLat: Double?,
+        @Query("maxLat") maxLat: Double?,
+        @Query("minLng") minLng: Double?,
+        @Query("maxLng") maxLng: Double?,
         @QueryMap filters: Map<String, String>,
         @Header("Authorization") authorization: String
     ): Response<ScopeSearchResponse>
