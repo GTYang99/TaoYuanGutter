@@ -3,7 +3,7 @@ task:
   type: feature
 
 phase: implementation
-status: implementation_in_progress
+status: implementation_complete
 
 knowledge_resolution:
   status: resolved
@@ -17,15 +17,15 @@ plan_review:
   iteration: 3
 
 implementation:
-  status: in_progress
+  status: completed
 
 validation:
-  status: pending
+  status: completed
 
 git:
   branch: codex/feat/feat-1124
-  commit: ""
-  status: pending
+  commit: 2422b154
+  status: committed
 
 verification:
   result: pending
@@ -40,4 +40,4 @@ release:
   status: pending
 
 blocking: []
-next_action: implementation
+next_action: verification
