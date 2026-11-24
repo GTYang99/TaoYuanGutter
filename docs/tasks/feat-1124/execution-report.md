@@ -39,23 +39,43 @@ The first sandboxed Gradle attempt could not create the external Gradle wrapper 
 
 Backend acceptance of filter-only requests and physical-device interaction remain NOT VERIFIED. CI remains NOT RUN.
 
+## Follow-up Bugfix — 2026-11-24
+
+- Kept the search sheet anchored after date selection, constrained date values to a fixed-height single line, and retained the approved Taiwan-to-UTC query behavior. The user clarified that the date issue was panel displacement/clipping rather than a result-day shift.
+- Search now collapses conditions and expands results. SPI_NUM and XY_NUM boxes have white fill. Result status outlines hug their labels, and the operation is a black outlined white `檢視` button.
+- Filtered responses retain all result rows, order, and count, but only render line geometries intersecting the current map viewport. An offscreen drawable row remains Inspect-enabled from source geometry; its line is drawn temporarily for Inspect and removed/restored on return or failure.
+- Added tests for stable date formatting, viewport-crossing geometry, offscreen row Inspect availability, temporary polyline cleanup, and preserving 5,000 mapped rows.
+
+| Check | Command | Result | Notes |
+|---|---|---|---|
+| Unit tests and Debug APK | `./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 33s`; 51 actionable tasks, 24 executed. Existing Android Gradle deprecation warnings remain. |
+| APK | `:app:assembleDebug` | PASS | `app/build/outputs/apk/debug/app-debug.apk` (debug, 47 MB). |
+| Staged whitespace review | `git diff --cached --check` | PASS | Clean before the fix commit. |
+| Physical-device availability | `adb devices -l` | NOT VERIFIED | ADB could not start: `could not install *smartsocket* listener: Operation not permitted`. Date-panel geometry, row styling, and high-volume runtime stability need device verification. |
+| CI | CI build/test | NOT RUN | Not available from this developer checkout. |
+
+The initial sandboxed Gradle attempt could not acquire the external wrapper lock (`Operation not permitted`). The same command was rerun with controlled cache-write permission and passed. No project files were changed by the failed attempt.
+
 ## Acceptance Criteria Traceability
 
 | AC | Implementation/evidence | Developer result |
 |---|---|---|
-| AC-001 | Online-only entry and filter sheet in `MapWorkspaceFragment`, `MainBlockingUiController`, and layouts; matching button dimensions and labels above SPI_NUM/XY_NUM fields. | Implementation compiled; button/label rendering NOT VERIFIED on device. |
+| AC-001 | Online-only entry and filter sheet in `MapWorkspaceFragment`, `MainBlockingUiController`, and layouts; matching button dimensions, labels above SPI_NUM/XY_NUM, and white text field fill. | Implementation compiled; button/field rendering NOT VERIFIED on device. |
 | AC-002 | `ScopeSearchFiltersTest` verifies selected query keys, values, and zero-based indexes; `ScopeViewportLoaderQueryTest` verifies filtered requests omit bounds while unfiltered requests still require visible bounds. | Local PASS. Backend acceptance of filter-only request compatibility NOT VERIFIED. |
-| AC-003 | Date unit tests verify Taiwan-to-UTC conversion, one-sided endpoints, reversal, and end-of-day boundary. | Local PASS. Backend parsing/inclusive-date behavior NOT VERIFIED. |
+| AC-003 | Date unit tests verify Taiwan-to-UTC conversion, one-sided endpoints, reversal, and end-of-day boundary; date label formatter fixes Gregorian one-line values. | Local PASS; sheet anchoring after selection NOT VERIFIED on device. Backend parsing/inclusive-date behavior NOT VERIFIED. |
 | AC-004 | `ScopeMapCoordinatorTest`, `ScopeViewportBoundsPolicyTest`, and `ScopeViewportLoaderQueryTest` cover latest response, empty results, active-filter omission of bounds, and unfiltered bounds requirements. | Local PASS; pan/zoom flow and backend acceptance of filter-only requests NOT VERIFIED. |
-| AC-005 | Result mapper and polyline controller tests cover missing identifiers, nondrawable rows, unknown state, and hidden drawable lines. | Local PASS; end-to-end Inspect and return NOT VERIFIED on device. |
+| AC-005 | Result mapping/controller tests cover missing identifiers, nondrawable rows, unknown state, hidden drawable lines, offscreen geometry Inspect availability, and temporary line cleanup. | Local PASS; row styling and end-to-end Inspect NOT VERIFIED on device. |
 | AC-006 | Coordinator tests cover first-empty clearing, retained-empty behavior, query failures, and stale sessions; existing auth-expiry route is reused. | Local PASS for coordinator behavior; Toast/Dialog/401 UI NOT VERIFIED on device. |
 | AC-007 | Token-scoped state reset and failed-clear restoration are implemented. | NOT VERIFIED end-to-end; no backend/device clear-failure run. |
-| AC-008 | Count is derived from retained result rows; sheet controls loading and independent section expansion. Active results start partially expanded and can be dragged to expanded state. | Count/model behavior locally covered; partial-to-full drag interaction NOT VERIFIED on device. |
+| AC-008 | Count derives from retained rows; Search collapses conditions and expands results; active results retain the prior draggable half/full sheet behavior. | Code compiled; section and drag interaction NOT VERIFIED on device. |
+| AC-009 | White text-field fill and stable date label format are implemented; date selection restores the prior sheet state after field rebuild. | Formatter unit test PASS; bottom-control clipping behavior NOT VERIFIED on device. |
+| AC-010 | Viewport selector, offscreen Inspect mapping/cleanup tests, and 5,000-row mapping test cover full list/count with viewport-limited overlays. | JVM PASS; high-volume crash prevention NOT VERIFIED on device; full response parsing can still exhaust memory. |
 
 ## Verification Handoff
 
 - Feature implementation commit: `2422b154` (`feat(feat-1124): add main-map filtered search`).
 - User correction commit: `8db8068a` (`fix(feat-1124): refine search sheet and filter queries`).
+- Follow-up bugfix commit: `1f3e65ff` (`fix(feat-1124): stabilize search sheet and large results`).
 - Branch: `codex/feat/feat-1124`.
 - APK: `app/build/outputs/apk/debug/app-debug.apk` (debug; package `com.example.taoyuangutter`).
 - Preconditions: Android 9+ device, test backend selected, valid test session, and data covering drawable and nondrawable result rows. Use the team's approved test account; credentials are not recorded here.
@@ -64,4 +84,4 @@ Backend acceptance of filter-only requests and physical-device interaction remai
 - CI: NOT RUN in this developer checkout; CI build/test remain pending.
 - Merge/deployment: not performed.
 
-Only feat-1124 paths were committed. The pre-existing user change in `gradle/libs.versions.toml` remains unstaged and untouched. The task is ready for Independent Verification, but backend, device, and CI evidence remain required before Release.
+Only feat-1124 paths were committed. The pre-existing user change in `gradle/libs.versions.toml` remains unstaged and untouched. The follow-up fix is ready for Independent Verification; backend compatibility, physical-device UI/high-volume behavior, and CI evidence remain required before Release.
