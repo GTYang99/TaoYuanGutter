@@ -2,8 +2,8 @@ task:
   id: feat-1124
   type: bugfix
 
-phase: implementation
-status: implementation_complete
+phase: verification
+status: verification_in_progress
 
 knowledge_resolution:
   status: resolved
@@ -40,4 +40,4 @@ release:
   status: pending
 
 blocking: []
-next_action: implementation
+next_action: verification
