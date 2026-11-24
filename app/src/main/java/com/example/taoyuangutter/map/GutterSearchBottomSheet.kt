@@ -78,6 +78,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         binding.btnGutterSearchSearch.setOnClickListener {
             draft = draft.normalized()
             publishDraft()
+            setConditionsExpanded(false)
             setResultsExpanded(true)
             host.onSearchRequested(draft)
             if (host.isSearchActive()) setSheetState(BottomSheetBehavior.STATE_HALF_EXPANDED)
@@ -121,7 +122,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
     ) {
         val currentBinding = _binding ?: return
         if (!::resultAdapter.isInitialized) return
-        resultAdapter.submitList(results.toList())
+        resultAdapter.submitList(results)
         currentBinding.tvResultsEmpty.visibility = if (results.isEmpty()) View.VISIBLE else View.GONE
         currentBinding.rvResults.visibility = if (results.isEmpty()) View.GONE else View.VISIBLE
         currentBinding.tvResultsHeader.text = getString(R.string.gutter_search_results, results.size)
@@ -197,6 +198,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
 
         val inputLayout = TextInputLayout(requireContext()).apply {
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            setBoxBackgroundColor(android.graphics.Color.WHITE)
             isHintEnabled = false
             layoutParams = verticalLayoutParams(bottom = 8)
         }
@@ -249,7 +251,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun dateLabel(label: String, date: LocalDate?): String =
-        if (date == null) label else "$label：${DATE_FORMAT.format(date)}"
+        if (date == null) label else "$label：${GutterSearchDateLabelFormatter.format(date)}"
 
     private fun pickDate(isStartDate: Boolean) {
         val initial = (if (isStartDate) draft.startDate else draft.endDate)
@@ -259,10 +261,19 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             R.style.ThemeOverlay_TaoYuanGutter_DatePicker,
             { _, year, month, day ->
                 val selected = LocalDate.of(year, month + 1, day)
+                val behavior = sheetBehavior()
+                val previousState = behavior?.state
                 draft = if (isStartDate) draft.copy(startDate = selected) else draft.copy(endDate = selected)
                 draft = draft.normalized()
                 publishDraft()
                 rebuildChoiceFields()
+                if (previousState != null && (
+                        previousState == BottomSheetBehavior.STATE_EXPANDED ||
+                            previousState == BottomSheetBehavior.STATE_HALF_EXPANDED
+                        )
+                ) {
+                    binding.root.post { behavior?.state = previousState }
+                }
             },
             initial.year,
             initial.monthValue - 1,
@@ -370,10 +381,19 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             this.text = text
             isAllCaps = false
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             minHeight = dp(48)
             insetTop = 0
             insetBottom = 0
         }
+
+    private fun sheetBehavior(): BottomSheetBehavior<View>? {
+        val sheet = (dialog as? BottomSheetDialog)
+            ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?: return null
+        return BottomSheetBehavior.from(sheet)
+    }
 
     private fun verticalLayoutParams(top: Int = 0, bottom: Int = 0): LinearLayout.LayoutParams =
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -424,6 +444,11 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         const val TAG = "GutterSearchBottomSheet"
         private const val ACTIVE_RESULTS_HALF_EXPANDED_RATIO = 0.82f
         private val TAIWAN_ZONE: ZoneId = ZoneId.of("Asia/Taipei")
-        private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd", Locale.TAIWAN)
     }
+}
+
+internal object GutterSearchDateLabelFormatter {
+    private val formatter = DateTimeFormatter.ofPattern("uuuu/MM/dd", Locale.ROOT)
+
+    fun format(date: LocalDate): String = formatter.format(date)
 }

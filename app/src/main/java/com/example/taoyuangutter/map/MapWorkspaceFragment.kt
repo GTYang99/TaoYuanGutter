@@ -27,6 +27,7 @@ import android.net.Uri
 import com.example.taoyuangutter.R
 import com.example.taoyuangutter.api.ApiResult
 import com.example.taoyuangutter.api.DitchNode
+import com.example.taoyuangutter.api.GeoFeature
 import com.example.taoyuangutter.api.GutterApiClient
 import com.example.taoyuangutter.api.GutterRepository
 import com.example.taoyuangutter.api.NoDitchPoint
@@ -100,6 +101,7 @@ class MapWorkspaceFragment : Fragment(),
     private var draftSearchFilters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
     private var appliedSearchFilters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
     private var searchResults: List<GutterSearchResult> = emptyList()
+    private var searchFeatures: List<GeoFeature> = emptyList()
     private var hasRetainedSearchSnapshot = false
     private var isFilterSearchLoading = false
     private var filterSearchSessionToken: String? = null
@@ -114,7 +116,8 @@ class MapWorkspaceFragment : Fragment(),
     private data class PendingSearchInspect(
         val spiNum: String,
         val layerWasVisible: Boolean,
-        val previousColor: Int
+        val previousColor: Int,
+        val temporaryLine: Boolean
     )
     private var pendingSearchInspect: PendingSearchInspect? = null
     private var currentSheetBottomInsetPx: Int = 0
@@ -205,7 +208,12 @@ class MapWorkspaceFragment : Fragment(),
         ScopeMapCoordinator(
             loadViewport = { token, filters -> scopeViewportLoader.load(token, filters) },
             drawFeatures = { features, savedGroupId ->
-                scopeGutterPolylineController.replaceFeatures(features, savedGroupId)
+                val mapFeatures = if (appliedSearchFilters.hasAnyFilters()) {
+                    ScopeFeatureViewportSelector.select(features, scopeViewportLoader.visibleBoundsOrNull())
+                } else {
+                    features
+                }
+                scopeGutterPolylineController.replaceFeatures(mapFeatures, savedGroupId)
             },
             savedGroupIdProvider = { LoginActivity.getSavedGroupId(requireContext()) },
             isTokenCurrent = { token ->
@@ -830,6 +838,7 @@ class MapWorkspaceFragment : Fragment(),
         draftSearchFilters = ScopeSearchFilters.EMPTY
         appliedSearchFilters = ScopeSearchFilters.EMPTY
         searchResults = emptyList()
+        searchFeatures = emptyList()
         hasRetainedSearchSnapshot = false
         isFilterSearchLoading = false
         pendingFilterRequest = null
@@ -844,6 +853,7 @@ class MapWorkspaceFragment : Fragment(),
         draftSearchFilters = ScopeSearchFilters.EMPTY
         appliedSearchFilters = ScopeSearchFilters.EMPTY
         searchResults = emptyList()
+        searchFeatures = emptyList()
         hasRetainedSearchSnapshot = false
         isFilterSearchLoading = false
         pendingFilterRequest = null
@@ -1532,14 +1542,29 @@ class MapWorkspaceFragment : Fragment(),
 
     private fun inspectSearchResult(spiNum: String) {
         if (isInspecting || measureManager?.isMeasuring == true) return
-        val polyline = scopeGutterPolylineController.googlePolyline(spiNum) ?: return
+        val alreadyDrawn = scopeGutterPolylineController.hasDrawableLine(spiNum)
+        if (!alreadyDrawn) {
+            val feature = searchFeatures.firstOrNull { it.properties?.spiNum?.trim() == spiNum }
+                ?.takeIf(ScopeFeatureGeometry::isDrawable)
+                ?: return
+            scopeGutterPolylineController.drawFeatures(
+                features = listOf(feature),
+                savedGroupId = LoginActivity.getSavedGroupId(requireContext())
+            )
+        }
+        val polyline = scopeGutterPolylineController.googlePolyline(spiNum)
+            ?: run {
+                if (!alreadyDrawn) scopeGutterPolylineController.remove(spiNum)
+                return
+            }
         val points = scopeGutterPolylineController.points(spiNum).orEmpty()
         val layerWasVisible = mapOverlayController.currentState().showPlan
         val previousColor = scopeGutterPolylineController.innerColor(spiNum) ?: polyline.color
         pendingSearchInspect = PendingSearchInspect(
             spiNum = spiNum,
             layerWasVisible = layerWasVisible,
-            previousColor = previousColor
+            previousColor = previousColor,
+            temporaryLine = !alreadyDrawn
         )
         if (!layerWasVisible) scopeGutterPolylineController.setVisible(true)
         scopeGutterPolylineController.setInnerColor(
@@ -1559,7 +1584,11 @@ class MapWorkspaceFragment : Fragment(),
 
     private fun restoreSearchInspectState() {
         val snapshot = pendingSearchInspect ?: return
-        scopeGutterPolylineController.setInnerColor(snapshot.spiNum, snapshot.previousColor)
+        if (snapshot.temporaryLine) {
+            scopeGutterPolylineController.remove(snapshot.spiNum)
+        } else {
+            scopeGutterPolylineController.setInnerColor(snapshot.spiNum, snapshot.previousColor)
+        }
         scopeGutterPolylineController.setVisible(snapshot.layerWasVisible)
         pendingSearchInspect = null
     }
@@ -2364,10 +2393,8 @@ class MapWorkspaceFragment : Fragment(),
             onSilentError = { _, message -> android.util.Log.w("ScopeSearch", "查詢失敗: $message") },
             onResultsCommitted = { _, features, updateResults ->
                 if (updateResults) {
-                    searchResults = GutterSearchResultMapper.fromFeatures(
-                        features,
-                        scopeGutterPolylineController::hasDrawableLine
-                    )
+                    searchFeatures = features
+                    searchResults = GutterSearchResultMapper.fromFeatures(features)
                     hasRetainedSearchSnapshot = true
                     isFilterSearchLoading = false
                     pendingFilterRequest = null

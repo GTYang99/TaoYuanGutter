@@ -109,6 +109,21 @@ class ScopeGutterPolylineControllerTest {
         assertFalse(controller.isGloballyVisible())
     }
 
+    @Test
+    fun temporarilyDrawnOffscreenResultLineCanBeRemovedCleanly() {
+        val renderer = FakeRenderer()
+        val controller = ScopeGutterPolylineController(renderer = renderer)
+
+        controller.drawFeatures(listOf(feature("OFFSCREEN")), savedGroupId = 7)
+
+        assertTrue(controller.hasDrawableLine("OFFSCREEN"))
+        val temporaryHandles = renderer.handles.toList()
+        controller.remove("OFFSCREEN")
+
+        assertFalse(controller.hasDrawableLine("OFFSCREEN"))
+        assertTrue(temporaryHandles.all { it.removed })
+    }
+
     private class FakeRenderer : ScopeGutterPolylineController.ScopePolylineRenderer {
         val handles = mutableListOf<FakeHandle>()
 

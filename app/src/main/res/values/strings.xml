@@ -84,9 +84,9 @@
     <string name="gutter_search_cancel">取消</string>
     <string name="gutter_search_clear">清除</string>
     <string name="gutter_search_search">搜尋</string>
-    <string name="gutter_search_inspect">巡查</string>
+    <string name="gutter_search_inspect">檢視</string>
     <string name="gutter_search_no_results">尚無搜尋結果</string>
-    <string name="gutter_search_inspect_unavailable">缺少可用的地圖線段，無法巡查</string>
+    <string name="gutter_search_inspect_unavailable">缺少可用的地圖線段，無法檢視</string>
     <string name="gutter_search_badge_description">%1$d 筆搜尋結果</string>
     <string name="gutter_search_loading">搜尋中…</string>
     <string name="dashboard_length_detail_group_title">%1$s帳號明細</string>

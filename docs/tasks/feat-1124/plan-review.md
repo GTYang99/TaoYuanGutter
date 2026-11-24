@@ -1,3 +1,50 @@
+# Plan Review — Iteration 6
+
+Task: feat-1124
+Reviewer: Plan Critic Agent
+Review Date: 2026-11-24
+**Result: APPROVED**
+
+## Review Summary
+
+The iteration-5 blocking finding is resolved. `GutterSearchResult.kt` is in scope, Inspect availability is based on supported state and valid source geometry rather than current overlay presence, and tests cover an offscreen drawable row remaining Inspect-enabled plus temporary line cleanup. AC-005/010, geometry bounding-box behavior, retained API order/count, viewport rendering, layer visibility restoration, and failure cleanup map to plan steps and tests.
+
+## Suggestions
+
+- If device validation is unavailable, record high-volume runtime stability as `NOT VERIFIED`; full response decoding and retention can still exhaust memory before overlay filtering helps.
+- Current `git status --short` has only the pre-existing `gradle/libs.versions.toml` modification; no untracked `app/release/` files are present.
+
+## Decision
+
+**APPROVED** → Implementation.
+
+---
+
+# Plan Review — Iteration 5
+
+Task: feat-1124
+Reviewer: Plan Critic Agent
+Review Date: 2026-11-24
+**Result: REQUEST_CHANGES**
+
+## Finding
+
+Severity: **Major**
+Category: Acceptance Criteria / implementation plan
+Description: AC-010 limits map overlays to visible features, while `GutterSearchResultMapper` currently enables Inspect based on an existing rendered line handle. Offscreen rows would be marked non-inspectable before the planned on-demand Inspect path can run.
+Recommendation: Include result mapping and retained feature handling; decide Inspect availability from valid source geometry rather than overlay presence; test that an offscreen drawable row remains enabled and that its temporary line is cleaned up after Inspect.
+
+## Planning Response
+
+Added `GutterSearchResult.kt` and geometry validation to the affected scope. The plan now bases Inspect availability on supported state plus valid geometry, retains the complete response for on-demand line drawing, and includes mapper/controller cleanup tests for an offscreen drawable result. This resolved the blocking finding for iteration 6 re-review.
+
+## Decision
+
+**REQUEST_CHANGES** → Planning. No production code was changed during this review.
+
+---
+
+
 # Plan Review — Iteration 4
 
 Task: feat-1124

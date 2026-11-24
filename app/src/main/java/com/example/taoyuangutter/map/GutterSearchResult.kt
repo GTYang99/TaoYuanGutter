@@ -13,21 +13,19 @@ data class GutterSearchResult(
 }
 
 object GutterSearchResultMapper {
-    const val INSPECT_UNAVAILABLE_REASON = "缺少可用的地圖線段，無法巡查"
+    const val INSPECT_UNAVAILABLE_REASON = "缺少可用的地圖線段，無法檢視"
 
-    fun fromFeatures(
-        features: List<GeoFeature>,
-        hasDrawableLine: (String) -> Boolean
-    ): List<GutterSearchResult> = features.mapIndexedNotNull { index, feature ->
-        val spiNum = feature.properties?.spiNum?.trim()?.takeIf(String::isNotEmpty)
-            ?: return@mapIndexedNotNull null
-        val canInspect = hasDrawableLine(spiNum)
-        GutterSearchResult(
-            sourceIndex = index,
-            spiNum = spiNum,
-            spiState = feature.properties?.spiState,
-            canInspect = canInspect,
-            inspectUnavailableReason = if (canInspect) null else INSPECT_UNAVAILABLE_REASON
-        )
-    }
+    fun fromFeatures(features: List<GeoFeature>): List<GutterSearchResult> =
+        features.mapIndexedNotNull { index, feature ->
+            val spiNum = feature.properties?.spiNum?.trim()?.takeIf(String::isNotEmpty)
+                ?: return@mapIndexedNotNull null
+            val canInspect = ScopeFeatureGeometry.isDrawable(feature)
+            GutterSearchResult(
+                sourceIndex = index,
+                spiNum = spiNum,
+                spiState = feature.properties?.spiState,
+                canInspect = canInspect,
+                inspectUnavailableReason = if (canInspect) null else INSPECT_UNAVAILABLE_REASON
+            )
+        }
 }

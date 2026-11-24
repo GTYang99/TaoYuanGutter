@@ -13,12 +13,12 @@ class GutterSearchResultTest {
     @Test
     fun skipsFeaturesWithoutSpiNumberAndKeepsNondrawableRowsCountable() {
         val features = listOf(
-            feature(spiNum = null, state = 1),
-            feature(spiNum = "A", state = 2),
-            feature(spiNum = "B", state = null)
+            feature(spiNum = null, state = 1, validGeometry = true),
+            feature(spiNum = "A", state = 2, validGeometry = true),
+            feature(spiNum = "B", state = null, validGeometry = false)
         )
 
-        val rows = GutterSearchResultMapper.fromFeatures(features) { it == "A" }
+        val rows = GutterSearchResultMapper.fromFeatures(features)
 
         assertEquals(listOf("A", "B"), rows.map { it.spiNum })
         assertEquals(listOf(1, 2), rows.map { it.sourceIndex })
@@ -29,9 +29,35 @@ class GutterSearchResultTest {
         assertEquals("狀態不明", rows[1].stateLabel)
     }
 
-    private fun feature(spiNum: String?, state: Int?): GeoFeature = GeoFeature(
+    @Test
+    fun validOffscreenGeometryStaysInspectableWithoutAnExistingMapOverlay() {
+        val offscreenFeature = feature(spiNum = "OFFSCREEN", state = 1, validGeometry = true)
+
+        val row = GutterSearchResultMapper.fromFeatures(listOf(offscreenFeature)).single()
+
+        assertTrue(row.canInspect)
+        assertNull(row.inspectUnavailableReason)
+    }
+
+    @Test
+    fun mapsLargeResultSetsWithoutDroppingIdentifiableRows() {
+        val features = (0 until 5_000).map { index ->
+            feature(spiNum = "TY-$index", state = 1, validGeometry = true)
+        }
+
+        val rows = GutterSearchResultMapper.fromFeatures(features)
+
+        assertEquals(features.size, rows.size)
+        assertEquals("TY-0", rows.first().spiNum)
+        assertEquals("TY-4999", rows.last().spiNum)
+    }
+
+    private fun feature(spiNum: String?, state: Int?, validGeometry: Boolean): GeoFeature = GeoFeature(
         type = "Feature",
-        geometry = GeoGeometry("LineString", emptyList()),
+        geometry = GeoGeometry(
+            "LineString",
+            if (validGeometry) listOf(listOf(121.0, 24.9), listOf(121.1, 25.0)) else emptyList()
+        ),
         properties = GeoProperties(spiNum = spiNum, groupId = "7", spiState = state)
     )
 }

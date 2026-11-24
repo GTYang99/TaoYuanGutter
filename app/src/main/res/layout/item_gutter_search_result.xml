@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -18,40 +19,54 @@
             android:id="@+id/tvSpiNum"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.35"
+            android:layout_weight="1.25"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/textColorPrimary"
             android:textSize="13sp" />
 
-        <TextView
-            android:id="@+id/tvState"
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:layout_marginEnd="4dp"
-            android:layout_weight="1.35"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingStart="6dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="6dp"
-            android:paddingBottom="4dp"
-            android:textSize="11sp" />
+            android:layout_weight="1.35">
+
+            <TextView
+                android:id="@+id/tvState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="4dp"
+                android:textSize="11sp" />
+        </FrameLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnInspect"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="36dp"
-            android:layout_weight="0.65"
+            android:layout_weight="0.9"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
+            android:minHeight="36dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="@string/gutter_search_inspect"
-            android:textSize="12sp" />
+            android:textColor="@color/black"
+            android:textSize="12sp"
+            app:backgroundTint="@color/white"
+            app:cornerRadius="18dp"
+            app:strokeColor="@color/black" />
     </LinearLayout>
 
     <TextView

@@ -1,31 +1,36 @@
-# Repository Analysis
+# Repository Analysis — Follow-up Bugfix
+
+Baseline: branch `codex/feat/feat-1124`, HEAD `f1057db3`. Preserve the pre-existing unstaged `gradle/libs.versions.toml` edit.
 
 ## Current Behavior
-- The first feat-1124 implementation is committed at `2422b154`. The filter sheet currently gives Clear and Search equal weights but different Material styles/insets, uses `TextInputLayout` hints for SPI_NUM/XY_NUM while also placing an inner EditText hint, and always starts fully expanded.
-- `ScopeViewportLoader.load()` always requires visible bounds, while Retrofit `getScopeSearch()` requires all four bounds. Filtered searches and viewport-triggered reloads therefore still send bounds.
-- The initial implementation already covers map/results state, option selections, empty/error behavior, token scope, and the existing Polyline Inspect flow. This correction changes visual affordances and separates active filter requests from visible-map bounds.
+- The user clarified that selecting a date moves the filter sheet down and hides its bottom controls; this is a layout issue rather than a date-result shift. The user also approved keeping every list row/count while drawing only current-viewport map features for large results.
+- `GutterSearchBottomSheet` expands results on Search but does not collapse conditions. Its two weighted sections can consume the available height at the same time.
+- SPI_NUM and XY_NUM use outlined TextInputLayouts without a white box fill. Date controls have no single-line/ellipsis constraint; the formatter uses `Locale.TAIWAN`.
+- `GutterSearchResultAdapter` gives the status TextView the whole weighted column width, stretching its outline beyond the text. The action is a text button labeled `巡查`.
+- Every successful response currently becomes Google Maps polyline overlays. The sheet also copies the complete result list before passing it to ListAdapter. Large responses create rendering/memory pressure, but no crash trace or reproducer is available; the exact crash root cause remains unverified.
+- ScopeSearchFilters converts Taiwan civil dates to UTC day boundaries and has unit coverage. Keep the approved query serialization unchanged; the reported date issue is the sheet shifting and clipping its bottom controls.
 
 ## Expected Behavior
-- Unfiltered viewport queries continue to send visible bounds. Any request with active filters omits all four bound parameters, including viewport-triggered reloads.
-- Clear and Search have matching outer dimensions; SPI_NUM and XY_NUM labels sit above their fields; an active results sheet opens partially expanded and supports an upward drag to full-screen.
-- The existing result and Inspect behavior remains intact; map/list/count commit together on nonempty success and retain previous display on empty/error.
-- For a drawable result, Inspect locates/highlights its map line and enters the existing inspection flow. Identifiable nondrawable results stay in the list with disabled Inspect and an explanation.
+- Search collapses conditions and expands results. Text entry boxes stay white; selecting a date keeps the sheet anchored and bottom controls visible, with fixed-height single-line date labels.
+- Status capsules fit their labels. The action is `檢視` in a white rounded outline with black text and border.
+- Large results remain fully represented in API order and count, while only geometry bounding boxes intersecting current map bounds are drawn. Inspect availability uses supported state and valid source geometry, not current overlay presence. Selecting an offscreen drawable row draws its line on demand and removes that temporary line on return or failure.
 
 ## Affected Modules
-- `api/GutterApiService.kt`, `api/GutterRepository.kt`: optional bound parameters and omission of null query values.
-- `map/ScopeViewportLoader.kt`: require visible bounds only for unfiltered viewport requests.
-- `map/GutterSearchBottomSheet.kt`, `res/layout/sheet_gutter_search.xml`: equal button dimensions, separate text-field labels, and a draggable half-expanded results sheet.
-- Focused JVM/API tests for filtered requests without bounds, plus the existing viewport and sheet validation scope.
+- `map/GutterSearchBottomSheet.kt`: section transition, white text-field fill, stable date label/scroll layout.
+- `map/GutterSearchResultAdapter.kt`, `res/layout/item_gutter_search_result.xml`, and `res/values/strings.xml`: fitted status capsule and outlined `檢視` action.
+- `MapWorkspaceFragment.kt`, `ScopeGutterPolylineController.kt`, `GutterSearchResult.kt`, and pure geometry helper/tests: viewport-limited map rendering, full result list/count, geometry-based Inspect availability, and temporary offscreen Inspect.
+- Focused tests for visible geometry selection, full result mapping, offscreen Inspect availability/cleanup, and prior date serialization; run the existing feature test suite.
 
 ## Dependencies
-- Existing Retrofit/Gson, auth-expiration handler, Google Maps polylines, `GeoFeature` model, map layer toggle and load indicator.
-- User-supplied option code table and style decisions are transcribed with provenance in `filter-options.md`; no separate approved API/design contract exists under `docs/`.
+- Existing Material Components, RecyclerView/ListAdapter, Taiwan date model/formatter, Google Maps projection and polyline controller.
+- No crash log or physical-device reproduction is available. ADB cannot start in the current environment (`Operation not permitted`).
 
 ## Risks
-- Backend may require viewport bounds even though the latest user decision requires filter-only requests; server acceptance remains an integration gate.
-- The partially expanded bottom sheet and nested result list must support both sheet dragging and result scrolling.
-- Device inspection should confirm text-field labels no longer overlap hints and both buttons have identical outer dimensions.
+- Viewport selection must include lines whose bounding box overlaps the viewport even when all vertices are outside it. Extra false positives are acceptable; false negatives are not.
+- Offscreen Inspect availability must use valid source geometry rather than whether a line overlay currently exists. It must create and clean up a temporary line without changing the user's layer visibility.
+- Full response parsing and retention still use memory; limiting overlays reduces map pressure but cannot prevent an oversized response from exhausting memory during decode.
+- Panel anchoring and visual styling require device verification when device access is available.
 
 ## Unknowns
-- Backend acceptance of filter-only requests without bounds, corrected search codes, one-sided dates, and inclusive UTC end dates is unverified; integration evidence is required.
-- No independent total is present in response; displayed count is the retained list size after skipping rows without SPI_NUM, including identifiable nondrawable rows.
+- The high-volume crash has no stack trace. Static code identifies all-feature overlay creation as a major rendering/memory risk, but runtime stability remains NOT VERIFIED until reproduced on device.
+- Backend acceptance of filter-only requests without bounds, corrected search codes, one-sided dates, and inclusive UTC end dates remains an existing integration gate.

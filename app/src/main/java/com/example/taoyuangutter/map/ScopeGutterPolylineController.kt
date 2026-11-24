@@ -175,9 +175,8 @@ class ScopeGutterPolylineController(
             val spiState = feature.properties?.spiState
             val isPendingDeploy = feature.properties?.isPendingDeploy == 1
             val isCurve = feature.properties?.isCurve == 1
-            val coords = feature.geometry?.coordinates ?: return@forEach
-            if (coords.size < 2) return@forEach
             if (spiState !in setOf(1, 2, 3, 4)) return@forEach
+            val coords = ScopeFeatureGeometry.parsedCoordinates(feature) ?: return@forEach
 
             remove(spiNum)
 
@@ -241,44 +240,23 @@ class ScopeGutterPolylineController(
     }
 
     private fun buildPolylinePoints(
-        rawCoordinates: List<List<Any?>?>,
+        rawCoordinates: List<ScopeFeatureGeometry.Coordinate>,
         isCurve: Boolean
     ): List<LatLng>? {
         if (isCurve && rawCoordinates.size == 3) {
-            val start = parseLngLatOrNull(rawCoordinates[0]) ?: return null
-            val control = parseLngLatOrNull(rawCoordinates[1]) ?: return null
-            val end = parseLngLatOrNull(rawCoordinates[2]) ?: return null
+            val start = rawCoordinates[0].toLngLat()
+            val control = rawCoordinates[1].toLngLat()
+            val end = rawCoordinates[2].toLngLat()
             val steps = resolveCurveSteps(start, control, end)
             return generateCurvePointsWithControl(start, end, control, steps)
         }
 
         // Fallback or Normal mode: return straight line points if size >= 2
-        val points = rawCoordinates.mapNotNull { parseLngLatOrNull(it) }.map { it.toLatLng() }
+        val points = rawCoordinates.map { it.toLngLat().toLatLng() }
         return points.takeIf { it.size >= 2 }
     }
 
-    private fun parseLngLatOrNull(pair: List<Any?>?): LngLat? {
-        if (pair == null || pair.size < 2) return null
-        val lng = pair[0].asDoubleOrNull() ?: return null
-        val lat = pair[1].asDoubleOrNull() ?: return null
-        return LngLat(lng = lng, lat = lat)
-    }
-
-    private fun Any?.asDoubleOrNull(): Double? {
-        val value = this ?: return null
-        return when (value) {
-            is Number -> value.toDouble()
-            is String -> value.sanitizeNumberStringOrNull()?.toDoubleOrNull()
-            else -> null
-        }
-    }
-
-    private fun String.sanitizeNumberStringOrNull(): String? {
-        val normalized = trim()
-            .replace("\u3000", "") // full-width space
-            .replace(",", "")
-        return normalized.ifBlank { null }
-    }
+    private fun ScopeFeatureGeometry.Coordinate.toLngLat(): LngLat = LngLat(lng = lng, lat = lat)
 
     private fun resolveCurveSteps(
         start: LngLat,

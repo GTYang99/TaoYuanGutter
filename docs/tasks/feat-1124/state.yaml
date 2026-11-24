@@ -1,9 +1,9 @@
 task:
   id: feat-1124
-  type: feature
+  type: bugfix
 
 phase: implementation
-status: implementation_complete
+status: implementation_in_progress
 
 knowledge_resolution:
   status: resolved
@@ -14,17 +14,17 @@ planning:
 plan_review:
   status: approved
   result: APPROVED
-  iteration: 4
+  iteration: 6
 
 implementation:
-  status: completed
+  status: in_progress
 
 validation:
-  status: completed
+  status: pending
 
 git:
   branch: codex/feat/feat-1124
-  commit: 8db8068a
+  commit: f1057db3
   status: committed
 
 verification:
@@ -40,4 +40,4 @@ release:
   status: pending
 
 blocking: []
-next_action: verification
+next_action: implementation

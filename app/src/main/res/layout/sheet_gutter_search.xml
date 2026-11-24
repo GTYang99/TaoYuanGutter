@@ -201,7 +201,7 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.35"
+                    android:layout_weight="1.25"
                     android:text="@string/gutter_search_column_spi_num"
                     android:textColor="@color/textColorSecondary"
                     android:textSize="12sp"
@@ -219,7 +219,7 @@
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="0.65"
+                    android:layout_weight="0.9"
                     android:gravity="center"
                     android:text="@string/gutter_search_column_actions"
                     android:textColor="@color/textColorSecondary"
