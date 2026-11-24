@@ -3,7 +3,7 @@ task:
   type: bugfix
 
 phase: verification
-status: verification_in_progress
+status: verification_not_verified
 
 knowledge_resolution:
   status: resolved
@@ -24,13 +24,22 @@ validation:
 
 git:
   branch: codex/feat/feat-1124
-  commit: e3fc4b7d
+  commit: e2606d1e596996f72c3c3c92fc323cbad40c826a
   status: committed
 
 verification:
-  result: pending
-  category: null
+  result: not_verified
+  category: environment
   failed_acceptance_criteria: []
+  not_verified_acceptance_criteria:
+    - AC-001
+    - AC-003
+    - AC-005
+    - AC-006
+    - AC-007
+    - AC-008
+    - AC-009
+    - AC-010
 
 ci:
   build: pending
@@ -39,5 +48,8 @@ ci:
 release:
   status: pending
 
-blocking: []
-next_action: verification
+blocking:
+  - Physical device verification is unavailable because ADB cannot start its server.
+  - Backend request/response evidence for corrected filter codes and filter-only requests is unavailable.
+  - CI build/test evidence is unavailable; no pull request or workflow run was found.
+next_action: infrastructure
