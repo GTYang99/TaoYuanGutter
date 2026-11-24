@@ -2,12 +2,16 @@ package com.example.taoyuangutter.map
 
 import android.app.DatePickerDialog
 import android.content.DialogInterface
+import android.graphics.Rect
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
+import android.view.TouchDelegate
 import android.view.View
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -172,8 +176,8 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         addSingleChoiceField(getString(R.string.gutter_search_silt), GutterSearchOptions.silt, draft.isSilt) {
             draft = draft.copy(isSilt = it); publishDraft(); rebuildChoiceFields()
         }
-        addMultiChoiceField(getString(R.string.gutter_search_broken), GutterSearchOptions.brokenLevels, draft.brokenLevels) {
-            draft = draft.copy(brokenLevels = it); publishDraft(); rebuildChoiceFields()
+        addSingleChoiceField(getString(R.string.gutter_search_broken), GutterSearchOptions.isBroken, draft.isBroken) {
+            draft = draft.copy(isBroken = it); publishDraft(); rebuildChoiceFields()
         }
         addSingleChoiceField(getString(R.string.gutter_search_hanging), GutterSearchOptions.hanging, draft.isHanging) {
             draft = draft.copy(isHanging = it); publishDraft(); rebuildChoiceFields()
@@ -199,22 +203,43 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         val inputLayout = TextInputLayout(requireContext()).apply {
             boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
             setBoxBackgroundColor(android.graphics.Color.WHITE)
+            setBoxCornerRadii(0f, 0f, 0f, 0f)
             isHintEnabled = false
-            layoutParams = verticalLayoutParams(bottom = 8)
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(40),
+                Gravity.CENTER_VERTICAL
+            )
         }
         val editText = TextInputEditText(inputLayout.context).apply {
             setText(value)
             this.hint = hint
             setSingleLine(true)
+            textSize = 14f
+            includeFontPadding = false
+            gravity = Gravity.CENTER_VERTICAL
+            setPaddingRelative(dp(12), 0, dp(12), 0)
+            minHeight = 0
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
         }
-        inputLayout.addView(editText)
+        inputLayout.addView(
+            editText,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         editText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = onChanged(s?.toString().orEmpty())
             override fun afterTextChanged(s: Editable?) = Unit
         })
-        binding.llConditionFields.addView(inputLayout)
+        val touchTarget = FrameLayout(context).apply {
+            minimumHeight = dp(48)
+            layoutParams = verticalLayoutParams(bottom = 8)
+            addView(inputLayout)
+            post {
+                touchDelegate = TouchDelegate(Rect(0, 0, width, height), inputLayout)
+            }
+        }
+        binding.llConditionFields.addView(touchTarget)
     }
 
     private fun setSheetState(state: Int) {
@@ -403,12 +428,12 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
 
     private fun setConditionsExpanded(expanded: Boolean) {
         conditionsExpanded = expanded
-        binding.scrollConditions.visibility = if (expanded) View.VISIBLE else View.GONE
-        binding.tvConditionsChevron.text = getString(
-            if (expanded) R.string.gutter_search_collapse_icon else R.string.gutter_search_expand_icon
+        binding.conditionsContent.visibility = if (expanded) View.VISIBLE else View.GONE
+        binding.ivConditionsToggle.setImageResource(
+            if (expanded) R.drawable.ic_section_collapse else R.drawable.ic_section_expand
         )
-        binding.tvConditionsChevron.contentDescription = getString(
-            if (expanded) R.string.gutter_search_collapse else R.string.gutter_search_expand
+        binding.conditionsHeader.contentDescription = getString(
+            if (expanded) R.string.gutter_search_collapse_conditions else R.string.gutter_search_expand_conditions
         )
         updateSectionWeight(binding.conditionsSection, expanded)
     }
@@ -416,11 +441,11 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
     private fun setResultsExpanded(expanded: Boolean) {
         resultsExpanded = expanded
         binding.resultsContent.visibility = if (expanded) View.VISIBLE else View.GONE
-        binding.tvResultsChevron.text = getString(
-            if (expanded) R.string.gutter_search_collapse_icon else R.string.gutter_search_expand_icon
+        binding.ivResultsToggle.setImageResource(
+            if (expanded) R.drawable.ic_section_collapse else R.drawable.ic_section_expand
         )
-        binding.tvResultsChevron.contentDescription = getString(
-            if (expanded) R.string.gutter_search_collapse else R.string.gutter_search_expand
+        binding.resultsHeader.contentDescription = getString(
+            if (expanded) R.string.gutter_search_collapse_results else R.string.gutter_search_expand_results
         )
         updateSectionWeight(binding.resultsSection, expanded)
     }

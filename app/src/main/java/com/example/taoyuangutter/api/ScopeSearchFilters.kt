@@ -21,7 +21,7 @@ data class ScopeSearchFilters(
     val urbanPlanningCodes: List<String> = emptyList(),
     val materialTypes: List<String> = emptyList(),
     val isSilt: String? = null,
-    val brokenLevels: List<String> = emptyList(),
+    val isBroken: String? = null,
     val isHanging: String? = null
 ) {
     fun normalized(): ScopeSearchFilters = if (
@@ -55,7 +55,7 @@ data class ScopeSearchFilters(
         appendIndexed(query, "urban_planning_code", normalized.urbanPlanningCodes)
         appendIndexed(query, "MAT_TYP", normalized.materialTypes)
         normalized.isSilt?.let { query["filters[IS_SILT][0]"] = it }
-        appendIndexed(query, "IS_BROKEN", normalized.brokenLevels)
+        normalized.isBroken?.let { query["filters[IS_BROKEN][0]"] = it }
         normalized.isHanging?.let { query["filters[IS_HANGING][0]"] = it }
         return query
     }

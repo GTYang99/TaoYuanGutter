@@ -1,84 +1,84 @@
 # Implementation Plan
 
 ## Goal
-- 修正日期選擇後面板下移、條件欄位與結果列樣式及搜尋區段狀態，並降低大量篩選結果造成的地圖線段渲染壓力。
+- 修正 feat-1124 搜尋面板的收折提示、欄位與結果列尺寸，並讓淤積程度及結構受損選項符合最新 API 映射。
 
 ## Scope
-- 保留完整搜尋清單、API 順序、筆數及現有台灣日期轉 UTC 查詢規則。
-- 條件搜尋時僅繪製與目前地圖可視範圍相交的線段；點選清單中的可繪製線段時才暫時繪製該線段供檢視。
-- 保留既有其他工作樹修改，不做 API 契約、後端、資料庫或無關地圖行為變更。
+- 僅調整搜尋面板 UI、搜尋條件模型/序列化和對應既有測試；保留上一輪已完成的大量結果、日期、地圖及 Inspect 行為。
+- 將 SPI_NUM/XY_NUM 可見輸入框設為 40dp 方角框；此高度是將「太高」具體化的 UI 實作假設。
+- 不改動後端契約或生產表單的 IS_SILT/IS_BROKEN 欄位映射。
 
 ## Affected Files
-- `app/src/main/java/com/example/taoyuangutter/map/GutterSearchBottomSheet.kt`: 搜尋時收折條件、展開結果；固定日期控制列高度與單行日期格式；文字輸入框白底。
-- `app/src/main/java/com/example/taoyuangutter/map/GutterSearchResultAdapter.kt`、`app/src/main/res/layout/item_gutter_search_result.xml`、`app/src/main/res/values/strings.xml`: 狀態膠囊依文字包覆、操作改為白底黑框圓角「檢視」。
-- `app/src/main/java/com/example/taoyuangutter/map/MapWorkspaceFragment.kt`、`ScopeGutterPolylineController.kt`、`GutterSearchResult.kt`: 保留全量結果，依可視範圍繪製線段；從回應幾何判斷可檢視性，並支援清單外線段的暫存檢視與清理。
-- 新增純 Kotlin 幾何可繪製性／可視範圍選取 helper 與單元測試；更新結果映射及 polyline controller 測試。
-- `docs/tasks/feat-1124/requirement.md`、`analysis.md`、`plan-review.md`、`execution-report.md`、`state.yaml`：記錄核准修正與驗證證據。
+- `app/src/main/java/com/example/taoyuangutter/map/GutterSearchBottomSheet.kt`: 收折容器/圖示狀態、40dp 文字輸入框、淤積及受損單選欄位。
+- `app/src/main/res/layout/sheet_gutter_search.xml`、`app/src/main/res/drawable/ic_section_expand.xml`、`app/src/main/res/drawable/ic_section_collapse.xml`: 將條件欄位與按鈕列放入同一收折容器，顯示清楚的圓形加號/減號圖示，調整搜尋/清除文字大小及狀態欄標題對齊。
+- `app/src/main/java/com/example/taoyuangutter/map/GutterSearchResultAdapter.kt`、`app/src/main/res/layout/item_gutter_search_result.xml`: 狀態膠囊與檢視按鈕使用置中 16sp 字樣和相近高度，按鈕 0.5dp 圓角。
+- `app/src/main/java/com/example/taoyuangutter/map/GutterSearchOptions.kt`、`app/src/main/java/com/example/taoyuangutter/api/ScopeSearchFilters.kt`: 設定正確的單選選項及 `filters[IS_SILT][0]`、`filters[IS_BROKEN][0]` 序列化。
+- `app/src/test/java/com/example/taoyuangutter/map/GutterSearchOptionsTest.kt`、`app/src/test/java/com/example/taoyuangutter/api/ScopeSearchFiltersTest.kt`: 更新現有選項與 query-map 期望值，保留其他日期/多選行為斷言。
+- `docs/tasks/feat-1124/requirement.md`、`filter-options.md`、`knowledge-resolution.md`、`analysis.md`、`issue-log.md`、`execution-report.md`、`state.yaml`: 保持修正決策與執行證據一致。
 
 ## Implementation Steps
-- 1. 搜尋按鈕觸發時先收折條件並展開結果；日期選取後重建欄位時維持面板位置、滾動位置及固定單行日期文字，並為 SPI_NUM/XY_NUM 設定白色 TextInputLayout box fill。
-- 2. 將結果列狀態文字放入有權重的置中容器，讓描邊膠囊依文字寬度包覆；操作按鈕改成白底、黑字黑框圓角長按鈕，標籤改為「檢視」。
-- 3. 新增純 Kotlin 幾何 helper，以有效幾何和支援狀態判斷項目是否可檢視，並以 geometry bounding box 與地圖可視範圍相交條件選取 map overlays。
-- 4. 篩選結果仍完整映射到清單及筆數；清單選取未顯示於目前地圖的可繪製線段時，從已載入回應暫時建立該線段，沿用既有檢視路徑，並在返回或啟動失敗時移除暫存線且還原圖層可見狀態。
-- 5. 移除結果清單不必要的明確複製，新增交集／視窗外端點測試、視窗外可繪製項目仍啟用檢視的映射測試、暫存線段建立／清理測試及完整清單測試，執行單元測試與 Debug 組建。
+- 1. 為兩個可收折區段加入圓形加號/減號圖示；把 ScrollView 與 Clear/Search 列包在 `conditionsContent`，讓區段收折同時隱藏兩者。
+- 2. 將 SPI_NUM/XY_NUM 輸入框外框控制在 40dp 可見高度、白底與 0dp 圓角，並以 48dp 外層觸控範圍維持容易點選；Clear/Search 使用 16sp 標籤並維持相同外框尺寸。
+- 3. 將狀態欄標題置中；狀態文字及檢視文字設為 16sp 並置中，狀態膠囊至少 36dp 高；檢視鈕設白底黑字黑框、36dp 高與 0.5dp 圓角。
+- 4. 更新 silt/damage 選項與 draft model：`IS_SILT` 為 0 無、1 輕度、2 嚴重，`IS_BROKEN` 為 0 否、1 是，兩者均單選並只序列化索引 0；維持其他多選 query 不變。
+- 5. 更新既有選項及 query-map 測試斷言；檢查所有 feat-1124 搜尋呼叫點與 layout/view-binding 資源引用，更新執行記錄和狀態。
 
 ## Test Plan
-- JVM: 驗證日期控制標籤單行格式 helper（如抽出）、狀態映射、可視範圍包圍盒選取器、視窗外端點但包圍盒相交的線段、有效但未渲染的視窗外列仍可檢視、暫存線段清理、全量結果列數及既有日期 UTC 序列化測試。
-- Build: `./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --console=plain`。
-- Physical device: 檢查選日期後底部按鈕仍可見、搜尋後條件收折／結果展開、結果列膠囊與檢視按鈕樣式、長清單滑動，以及視窗外列的檢視及返回復原。
+- 既有 JVM 測試：`:app:testDebugUnitTest`，重點為兩組選項碼、單選 query key/index、無多餘 damage 索引，以及原有多選和日期序列化不變。
+- Debug 組建：`:app:assembleDebug`，檢查 XML/vector 資源及 view binding 編譯。
+- 實機：檢查兩個區段加減號與收折按鈕列、日期後欄位固定、40dp 方角白框、長狀態列及 16sp 操作控制、查詢選項標籤與送出的 key/value。
+- Device/ADB 若不可用，將對應結果標記 `NOT VERIFIED` 並保留為驗證阻擋項。
 
 ### Physical Device Test Scope
 - Requires physical device: Yes
-- Device/environment: Android 9+ physical device, test backend, valid test session and a fixture with many filtered rows; ADB is unavailable in current environment.
-- In-scope Acceptance Criteria: AC-001, AC-003, AC-005, AC-008, AC-009, AC-010
-- Regression risk: active filter viewport reload, map layer visibility restoration, result Inspect and list scrolling.
+- Device/environment: Android 9+ 實機、可登入測試帳號及後端；目前 ADB 啟動受限，尚無可用裝置證據。
+- In-scope Acceptance Criteria: AC-001, AC-002, AC-005, AC-008, AC-009
+- Regression risk: 收折後內容量測、短螢幕欄位可操作性、查詢參數索引及結果列可讀性。
 - Full regression required: No
-- Full regression trigger: Plan Review, Release Risk, or concrete failure evidence in shared map/Inspect behavior.
-- Stop condition: All listed scenarios are completed or sufficient failure evidence is captured.
+- Full regression trigger: 本計畫範圍的底部面板或搜尋序列化失敗；其餘既有地圖/Inspect 行為無需全量回歸。
+- Stop condition: 所列案例完成，或取得足夠失敗證據；裝置不可用時記錄 `NOT VERIFIED`。
 
 | AC | Environment | Steps | Expected | Evidence |
 |---|---|---|---|---|
-| AC-001/009 | Device | Open conditions; select a start/end date; inspect the panel bottom | Sheet stays anchored; date value remains one line; white text fields and bottom controls remain visible | Device result; screenshot on failure |
-| AC-008 | Device | Run a search and reopen the sheet | Conditions collapse and results expand; existing draggable sheet behavior remains available | Device result |
-| AC-005/010 | Device + fixture | Load many matches, scroll to an offscreen row, inspect it, and return | All rows/count remain; only visible map geometry is rendered until selected; selected line is focused and temporary state is cleaned up | Device result and focused log on failure |
-| AC-005 | Device | Inspect status and action cells across known state labels | Capsule fits its text; action reads 檢視 with white fill, black border/text and rounded long shape | Device result; screenshot on failure |
+| AC-001/008/009 | Physical device | 展開/收折條件區、點搜尋、選日期並查看面板底部 | 加減圖示明確；條件欄位和按鈕一起收折；文字框白底方角且較矮；底部搜尋按鈕仍可見 | 裝置結果；失敗時截圖 |
+| AC-002 | JVM + test backend | 序列化 3 種 silt 值及 2 種 broken 值，再送出各單選條件 | 各自只產生對應 `[0]` key；沒有 `[1]`/`[2]` damage key，其他多選索引保持原狀 | JVM 結果及遮蔽敏感資料的請求紀錄；後端不可用時標記 `NOT VERIFIED` |
+| AC-005 | Physical device | 查看狀態欄標頭、每種狀態標籤及檢視鈕 | 標頭/狀態置中；狀態與檢視文字均 16sp、框高相近；檢視鈕白底黑框且近直角 | 裝置結果；失敗時截圖 |
 
 ## Regression Plan
-- Keep Taiwan date-to-UTC full-day serialization, reversed date normalization, one-sided dates, and filter-only query bounds behavior unchanged.
-- Confirm result order/count and nondrawable-row handling remain the same; do not cap or paginate the response.
-- Confirm viewport reloads replace visible map polylines, and temporary offscreen Inspect restores the original layer visibility and removes only its temporary line.
-- Confirm search loading, empty/error retention, token scoping and result list scrolling remain unchanged.
+- 保留 `SPI_STATE`、`SPI_TYP`、`town_code`、`urban_planning_code`、`MAT_TYP` 的多選索引順序、全選/取消及摘要顯示。
+- 保留搜尋前後條件/結果預設展開狀態、搜尋中 loading/防重複、列表滑動及 active results 的半展開拖曳行為。
+- 保留日期單行顯示、日期選擇不移動面板、台灣日期 UTC 邊界，以及成功/空資料/錯誤結果留存行為。
+- 保留上一輪已驗證的完整搜尋清單/計數、視窗內 map 線段及視窗外 Inspect 清理行為；不改 production form 欄位映射。
 
 ## Risks
-- Bounding-box filtering may retain extra lines, which is acceptable, but must not omit lines crossing the viewport with all vertices outside it.
-- Complete response parsing and retention still use memory; viewport rendering reduces Google Maps overlay pressure but cannot prevent memory exhaustion before the response is decoded.
-- Temporary offscreen Inspect must not leave an overlay behind or change the user's layer toggle after return/error.
-- Device-specific panel anchoring and button appearance cannot be verified until ADB/device access is available.
+- 40dp 欄位可能讓輸入觸控區較小；裝置上確認操作仍容易，若必要則保留外層 48dp 觸控區並讓可見框維持 40dp。
+- 16sp 長狀態及按鈕標籤可能在窄螢幕遭截斷；使用置中單行及適度內距，實機觀察。
+- 後端是否接受最新篩選碼尚未有 trace；只可先以序列化單元檢查驗收，整合結果需後端證據。
+- 不可 staging 或覆蓋既有 `gradle/libs.versions.toml` 修改；提交時僅選 feat-1124 本次檔案。
 
 ## Rollback Plan
-- Revert only the follow-up fix commit; the earlier feat-1124 implementation and unrelated user changes remain untouched.
+- 若回歸，僅還原本次 UI/API 修正 commit，保留先前 feat-1124 修正及工作樹中非本任務修改。
 
 ## Current Behavior
-- Search expands the result section but leaves conditions expanded. Date controls can affect panel geometry. Text boxes are transparent; status outline stretches to the full column; action is a text button labeled 巡查. Every filtered feature is rendered as a map polyline.
+- 條件收折只隱藏欄位 ScrollView，Clear/Search 仍顯示；圖示是上下箭頭字元。動態輸入框偏高且帶 outline 圓角。狀態標題未置中，狀態/檢視字體為 11/12sp。搜尋選項仍使用舊 silt 0/1、broken 0/1/2 多選映射。
 
 ## Expected Behavior
-- Date selection does not move or clip the sheet; search collapses conditions and expands results. Text fields and result controls match the requested styling. Full rows/count remain available while map overlays are restricted to the current viewport, with on-demand Inspect for offscreen rows.
+- 區段使用明確圓形加/減圖示，收折條件時同時隱藏欄位及按鈕；文字框是白底、40dp 高、方角。狀態/操作列置中且字體 16sp、控制高度相近。淤積及受損為使用者指定碼表的單選篩選，分別只送索引 0。
 
 ## Acceptance Criteria Traceability
 | AC | Implementation Step | Validation |
 |---|---|---|
-| AC-001 | 1, 2 | Existing layout plus targeted field/button device check and Debug build |
-| AC-003 | 1 | Existing Taiwan-to-UTC tests plus date-control device check |
-| AC-005 | 2, 4 | Result mapper/controller tests plus on-demand Inspect device check |
-| AC-008 | 1 | Section state review and device interaction |
-| AC-009 | 1 | Date label/layout test where available and device check |
-| AC-010 | 3, 4, 5 | Selector/mapping tests proving valid offscreen rows remain Inspect-enabled, controller temporary-line cleanup, large-list JVM fixture, and device scroll/Inspect check |
+| AC-001 | 1, 2 | Layout/resource inspection, Debug build, device check of button dimensions/text and field appearance |
+| AC-002 | 4, 5 | Existing query-map assertions for single index-0 values plus backend request trace when available |
+| AC-005 | 3 | Layout/adapter inspection, Debug build, device check of centering, font size, height and outline |
+| AC-008 | 1 | Binding/state inspection and device interaction showing buttons collapse with fields |
+| AC-009 | 2 | Existing date behavior retained; device check of panel anchoring and compact field geometry |
 
 ## Failure Behavior
-- If visible map bounds are unavailable, keep the complete result list/count and draw no filtered map overlays until the next valid viewport load. If temporary line creation or Inspect launch fails, remove the temporary line and restore the prior layer visibility.
+- Empty criteria remain omitted; invalid/empty single-choice values do not create query keys. Existing search error, empty response, loading and token-expiry handling remains unchanged.
 
 ## Security and Privacy
-- Reuse the existing authenticated scope data and Inspect path; do not log complete result features or identifiers.
+- Reuse the existing authenticated query path. Do not log tokens, full features, or identifying search contents in execution evidence.
 
 ## Open Questions
-- None. Date query serialization remains the already approved Taiwan-to-UTC full-day contract. Backend compatibility for filter-only queries remains an integration gate.
+- None blocking planning. The 40dp visible field box is a recorded implementation assumption; backend acceptance of the corrected codes remains a verification gate.

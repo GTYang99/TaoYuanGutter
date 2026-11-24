@@ -73,70 +73,78 @@
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvConditionsChevron"
+            <ImageView
+                android:id="@+id/ivConditionsToggle"
                 android:layout_width="32dp"
-                android:layout_height="wrap_content"
+                android:layout_height="32dp"
                 android:gravity="center"
-                android:contentDescription="@string/gutter_search_collapse"
-                android:text="@string/gutter_search_collapse_icon"
-                android:textColor="@color/textColorPrimary"
-                android:textSize="20sp" />
+                android:src="@drawable/ic_section_collapse"
+                android:importantForAccessibility="no" />
         </LinearLayout>
 
-        <ScrollView
-            android:id="@+id/scrollConditions"
+        <LinearLayout
+            android:id="@+id/conditionsContent"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:fillViewport="true">
+            android:orientation="vertical">
+
+            <ScrollView
+                android:id="@+id/scrollConditions"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="true">
+
+                <LinearLayout
+                    android:id="@+id/llConditionFields"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="12dp" />
+            </ScrollView>
 
             <LinearLayout
-                android:id="@+id/llConditionFields"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="12dp" />
-        </ScrollView>
+                android:orientation="horizontal"
+                android:paddingTop="8dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="8dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGutterSearchClear"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/gutter_search_clear"
+                    android:textAllCaps="false"
+                    android:textColor="@color/colorPrimary"
+                    android:textSize="16sp"
+                    app:cornerRadius="18dp"
+                    app:strokeColor="@color/colorPrimary" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGutterSearchClear"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="48dp"
-                android:text="@string/gutter_search_clear"
-                android:textAllCaps="false"
-                android:textColor="@color/colorPrimary"
-                app:cornerRadius="18dp"
-                app:strokeColor="@color/colorPrimary" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGutterSearchSearch"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="48dp"
-                android:text="@string/gutter_search_search"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                app:backgroundTint="@color/colorPrimary"
-                app:cornerRadius="18dp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGutterSearchSearch"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="48dp"
+                    android:text="@string/gutter_search_search"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    app:backgroundTint="@color/colorPrimary"
+                    app:cornerRadius="18dp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
@@ -172,15 +180,13 @@
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvResultsChevron"
+            <ImageView
+                android:id="@+id/ivResultsToggle"
                 android:layout_width="32dp"
-                android:layout_height="wrap_content"
+                android:layout_height="32dp"
                 android:gravity="center"
-                android:contentDescription="@string/gutter_search_collapse"
-                android:text="@string/gutter_search_collapse_icon"
-                android:textColor="@color/textColorPrimary"
-                android:textSize="20sp" />
+                android:src="@drawable/ic_section_collapse"
+                android:importantForAccessibility="no" />
         </LinearLayout>
 
         <LinearLayout
@@ -208,9 +214,11 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvStatusColumnHeader"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.35"
+                    android:gravity="center"
                     android:text="@string/gutter_search_column_status"
                     android:textColor="@color/textColorSecondary"
                     android:textSize="12sp"

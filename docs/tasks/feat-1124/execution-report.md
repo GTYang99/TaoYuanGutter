@@ -85,3 +85,33 @@ The initial sandboxed Gradle attempt could not acquire the external wrapper lock
 - Merge/deployment: not performed.
 
 Only feat-1124 paths were committed. The pre-existing user change in `gradle/libs.versions.toml` remains unstaged and untouched. The follow-up fix is ready for Independent Verification; backend compatibility, physical-device UI/high-volume behavior, and CI evidence remain required before Release.
+
+## Follow-up Bugfix — Iteration 7
+
+- Replaced the ambiguous section chevrons with circular plus/minus vector icons; collapsing conditions now hides the fields and Clear/Search row as one unit.
+- Made the SPI_NUM/XY_NUM field boxes 40dp tall, white, and square-cornered while retaining a 48dp interactive touch target.
+- Centered the status header and status label; both the status chip and `檢視` control now use 16sp text and a 36dp matching height. The Inspect button is white with black text/border and a 0.5dp corner radius. Clear/Search labels use 16sp text.
+- Updated silt choices to 0=無, 1=輕度, 2=嚴重 and structural-damage choices to 0=否, 1=是. Both filters are single-choice and serialize only to their `[0]` query key. Production form mappings were not changed.
+
+| Check | Command | Result | Notes |
+|---|---|---|---|
+| Debug build | `./gradlew :app:assembleDebug --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 52s`; debug APK at `app/build/outputs/apk/debug/app-debug.apk` (47 MB), package `com.example.taoyuangutter`. |
+| Unit tests | `./gradlew :app:testDebugUnitTest --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 16s`; includes updated option and exact query-map assertions. |
+| Whitespace/source-reference review | `git diff --check` and search for removed option/icon bindings | PASS | No whitespace errors or stale `brokenLevels`/chevron resource references in app source/tests. |
+| Physical-device availability | `adb devices -l` | NOT VERIFIED | ADB server failed to start: `could not install *smartsocket* listener: Operation not permitted`; visual spacing, touch target, and collapse interaction need device verification. |
+| Backend request trace | Search requests for corrected option codes | NOT VERIFIED | No test-backend request/response trace was available. |
+| CI | CI build/test | NOT RUN | Not available from this developer checkout. |
+
+The first sandboxed Gradle attempts were blocked before compilation by the external wrapper-lock permission. Retrying the build and unit-test tasks with controlled Gradle cache permission succeeded. The existing unrelated `gradle/libs.versions.toml` change remains untouched and unstaged.
+
+### Iteration 7 Acceptance Criteria Evidence
+
+| AC | Implementation/evidence | Developer result |
+|---|---|---|
+| AC-001 | Equal 48dp Clear/Search controls with 16sp labels; 40dp square white entry boxes and a 48dp touch target. Debug resources compiled. | Build PASS; visual layout NOT VERIFIED on device. |
+| AC-002 | Updated options and `ScopeSearchFiltersTest` exact-map expectation confirm `IS_SILT`/`IS_BROKEN` each use index 0 only. | Unit tests PASS; backend interpretation NOT VERIFIED. |
+| AC-005 | Centered status header/pill, matching 16sp labels and 36dp heights, 0.5dp Inspect outline. | Build PASS; device appearance NOT VERIFIED. |
+| AC-008 | Circular plus/minus icons and one conditions content container holding fields and Clear/Search. | Build PASS; interaction NOT VERIFIED on device. |
+| AC-009 | Prior date-panel fix remains unchanged; compact field dimensions adjusted. | Prior date tests/build PASS; current sheet geometry NOT VERIFIED on device. |
+
+Developer handoff is ready after the iteration 7 fix commit. Independent Verification must target that fixed commit; physical device appearance, corrected backend filter interpretation, and CI remain pending.

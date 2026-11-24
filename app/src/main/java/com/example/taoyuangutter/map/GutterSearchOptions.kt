@@ -81,14 +81,14 @@ object GutterSearchOptions {
     )
 
     val silt = listOf(
-        GutterSearchOption("0", "否"),
-        GutterSearchOption("1", "是")
-    )
-
-    val brokenLevels = listOf(
         GutterSearchOption("0", "無"),
         GutterSearchOption("1", "輕度"),
         GutterSearchOption("2", "嚴重")
+    )
+
+    val isBroken = listOf(
+        GutterSearchOption("0", "否"),
+        GutterSearchOption("1", "是")
     )
 
     val hanging = listOf(

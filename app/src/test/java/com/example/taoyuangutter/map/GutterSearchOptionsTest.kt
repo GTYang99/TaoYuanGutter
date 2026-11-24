@@ -20,8 +20,10 @@ class GutterSearchOptionsTest {
             GutterSearchOptions.urbanPlanningAreas.map { it.code }
         )
         assertEquals(listOf("1", "2", "3"), GutterSearchOptions.materials.map { it.code })
-        assertEquals(listOf("0", "1"), GutterSearchOptions.silt.map { it.code })
-        assertEquals(listOf("0", "1", "2"), GutterSearchOptions.brokenLevels.map { it.code })
+        assertEquals(listOf("0", "1", "2"), GutterSearchOptions.silt.map { it.code })
+        assertEquals(listOf("無", "輕度", "嚴重"), GutterSearchOptions.silt.map { it.label })
+        assertEquals(listOf("0", "1"), GutterSearchOptions.isBroken.map { it.code })
+        assertEquals(listOf("否", "是"), GutterSearchOptions.isBroken.map { it.label })
         assertEquals(listOf("0", "1"), GutterSearchOptions.hanging.map { it.code })
     }
 

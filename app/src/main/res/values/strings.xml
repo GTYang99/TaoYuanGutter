@@ -55,10 +55,10 @@
     <string name="gutter_search_column_spi_num">側溝編號</string>
     <string name="gutter_search_column_status">側溝狀態</string>
     <string name="gutter_search_column_actions">操作</string>
-    <string name="gutter_search_expand">展開區段</string>
-    <string name="gutter_search_collapse">收合區段</string>
-    <string name="gutter_search_expand_icon">⌄</string>
-    <string name="gutter_search_collapse_icon">⌃</string>
+    <string name="gutter_search_expand_conditions">展開條件篩選</string>
+    <string name="gutter_search_collapse_conditions">收合條件篩選</string>
+    <string name="gutter_search_expand_results">展開搜尋結果</string>
+    <string name="gutter_search_collapse_results">收合搜尋結果</string>
     <string name="gutter_search_empty_result">本次搜尋無條件內資料</string>
     <string name="gutter_search_error_title">搜尋失敗</string>
     <string name="gutter_search_error_map_unavailable">地圖目前無法搜尋，請稍後再試</string>

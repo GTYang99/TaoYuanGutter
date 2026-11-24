@@ -64,8 +64,8 @@ Provenance: user-provided `/Users/a10362/Desktop/markdown file/TY/ty_feat_1124.m
 | `SPI_STATE` | 已完成 1; 待修正 2; 待匯入側溝座標 3; 待繪製 4 | Multiple |
 | `SPI_TYP` | U型溝（明溝） 1; U型溝（加蓋） 2; L型溝與暗溝渠併用 3; 其他 4 | Multiple |
 | `MAT_TYP` | 混凝土 1; 卵礫石 2; 紅磚 3 | Multiple |
-| `IS_SILT` | 淤積程度：否 0; 是 1 | Single; latest user correction |
-| `IS_BROKEN` | 溝體結構受損：無 0; 輕度 1; 嚴重 2 | Multiple; latest user correction |
+| `IS_SILT` | 淤積程度：無 0; 輕度 1; 嚴重 2 | Single; `filters[IS_SILT][0]`; latest user correction |
+| `IS_BROKEN` | 溝體結構受損：否 0; 是 1 | Single; `filters[IS_BROKEN][0]`; latest user correction |
 | `IS_HANGING` | 附掛或過路管線：無 0; 有 1 | Single |
 
 ## Style decisions available to review

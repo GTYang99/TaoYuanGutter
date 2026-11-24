@@ -17,8 +17,8 @@ class ScopeSearchFiltersTest {
             townCodes = listOf("3201", "3202"),
             urbanPlanningCodes = listOf("AI"),
             materialTypes = listOf("3", "1"),
-            isSilt = "0",
-            brokenLevels = listOf("0", "2"),
+            isSilt = "2",
+            isBroken = "1",
             isHanging = "1"
         )
 
@@ -33,9 +33,8 @@ class ScopeSearchFiltersTest {
                 "filters[urban_planning_code][0]" to "AI",
                 "filters[MAT_TYP][0]" to "3",
                 "filters[MAT_TYP][1]" to "1",
-                "filters[IS_SILT][0]" to "0",
-                "filters[IS_BROKEN][0]" to "0",
-                "filters[IS_BROKEN][1]" to "2",
+                "filters[IS_SILT][0]" to "2",
+                "filters[IS_BROKEN][0]" to "1",
                 "filters[IS_HANGING][0]" to "1"
             ),
             filters.toQueryMap()

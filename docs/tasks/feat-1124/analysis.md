@@ -1,36 +1,36 @@
-# Repository Analysis — Follow-up Bugfix
+# Repository Analysis — Follow-up Bugfix (Iteration 7)
 
-Baseline: branch `codex/feat/feat-1124`, HEAD `f1057db3`. Preserve the pre-existing unstaged `gradle/libs.versions.toml` edit.
+Baseline: branch `codex/feat/feat-1124`, HEAD `7144f046`. Preserve the unrelated pre-existing `gradle/libs.versions.toml` edit.
 
-## Current Behavior
-- The user clarified that selecting a date moves the filter sheet down and hides its bottom controls; this is a layout issue rather than a date-result shift. The user also approved keeping every list row/count while drawing only current-viewport map features for large results.
-- `GutterSearchBottomSheet` expands results on Search but does not collapse conditions. Its two weighted sections can consume the available height at the same time.
-- SPI_NUM and XY_NUM use outlined TextInputLayouts without a white box fill. Date controls have no single-line/ellipsis constraint; the formatter uses `Locale.TAIWAN`.
-- `GutterSearchResultAdapter` gives the status TextView the whole weighted column width, stretching its outline beyond the text. The action is a text button labeled `巡查`.
-- Every successful response currently becomes Google Maps polyline overlays. The sheet also copies the complete result list before passing it to ListAdapter. Large responses create rendering/memory pressure, but no crash trace or reproducer is available; the exact crash root cause remains unverified.
-- ScopeSearchFilters converts Taiwan civil dates to UTC day boundaries and has unit coverage. Keep the approved query serialization unchanged; the reported date issue is the sheet shifting and clipping its bottom controls.
-
-## Expected Behavior
-- Search collapses conditions and expands results. Text entry boxes stay white; selecting a date keeps the sheet anchored and bottom controls visible, with fixed-height single-line date labels.
-- Status capsules fit their labels. The action is `檢視` in a white rounded outline with black text and border.
-- Large results remain fully represented in API order and count, while only geometry bounding boxes intersecting current map bounds are drawn. Inspect availability uses supported state and valid source geometry, not current overlay presence. Selecting an offscreen drawable row draws its line on demand and removes that temporary line on return or failure.
+## Root Cause
+- The conditions section toggles only `scrollConditions`; the sibling Clear/Search row stays visible when conditions collapse. Section affordances are Unicode chevrons (`⌄`/`⌃`) and do not clearly show the expanded/collapsed action.
+- Dynamic `TextInputLayout` fields use their default padded height and outline corner treatment, making SPI_NUM/XY_NUM look too tall and rounded.
+- The result status header has no centered gravity. The status pill is 11sp with content-driven height while Inspect is 12sp, 36dp high, and has 18dp corners.
+- Search option and serialization code has the prior meanings: `IS_SILT` is 0/1 (否/是); `IS_BROKEN` is 0/1/2 and multi-indexed. This contradicts the latest user-specified API meanings.
 
 ## Affected Modules
-- `map/GutterSearchBottomSheet.kt`: section transition, white text-field fill, stable date label/scroll layout.
-- `map/GutterSearchResultAdapter.kt`, `res/layout/item_gutter_search_result.xml`, and `res/values/strings.xml`: fitted status capsule and outlined `檢視` action.
-- `MapWorkspaceFragment.kt`, `ScopeGutterPolylineController.kt`, `GutterSearchResult.kt`, and pure geometry helper/tests: viewport-limited map rendering, full result list/count, geometry-based Inspect availability, and temporary offscreen Inspect.
-- Focused tests for visible geometry selection, full result mapping, offscreen Inspect availability/cleanup, and prior date serialization; run the existing feature test suite.
+- `map/GutterSearchBottomSheet.kt`, `res/layout/sheet_gutter_search.xml`, and two new vector drawables: conditions-content visibility, icon state, compact text field geometry, and button typography.
+- `map/GutterSearchResultAdapter.kt`, `res/layout/item_gutter_search_result.xml`, and `sheet_gutter_search.xml`: status alignment/size and action button size/corner treatment.
+- `map/GutterSearchOptions.kt`, `api/ScopeSearchFilters.kt`, and the bottom-sheet choice wiring: corrected labels/codes, a single choice for both criteria, and index-0 query serialization.
+- Existing focused unit-test source files: align the current serializer/options assertions with the corrected requirement.
+- feat-1124 requirement, source table, analysis, plan, issue log, execution report, and state artifacts.
+
+## Expected Behavior
+- Conditions collapse together with Clear/Search. Circular plus/minus vector icons clearly represent the next section action. SPI_NUM/XY_NUM fields remain white and have a 40dp square visible box.
+- Status heading, status label, and Inspect label are centered where appropriate and use 16sp text; the status pill and 36dp Inspect control appear similarly tall. Inspect is white/black outlined with 0.5dp corners.
+- `IS_SILT` offers 無/輕度/嚴重 (0/1/2) and `IS_BROKEN` offers 否/是 (0/1); each is single-choice and serializes only as its corresponding `[0]` query key.
 
 ## Dependencies
-- Existing Material Components, RecyclerView/ListAdapter, Taiwan date model/formatter, Google Maps projection and polyline controller.
-- No crash log or physical-device reproduction is available. ADB cannot start in the current environment (`Operation not permitted`).
+- Existing Material `TextInputLayout`/`MaterialButton`, view binding, and scope-search query model; no new dependency.
+- The latest user direction supersedes earlier option decisions in task history. Server interpretation remains an existing integration gate.
 
-## Risks
-- Viewport selection must include lines whose bounding box overlaps the viewport even when all vertices are outside it. Extra false positives are acceptable; false negatives are not.
-- Offscreen Inspect availability must use valid source geometry rather than whether a line overlay currently exists. It must create and clean up a temporary line without changing the user's layer visibility.
-- Full response parsing and retention still use memory; limiting overlays reduces map pressure but cannot prevent an oversized response from exhausting memory during decode.
-- Panel anchoring and visual styling require device verification when device access is available.
+## Regression Risk
+- Wrapping the buttons and input scroll in one visibility container can affect condition-section sizing and bottom-sheet drag/scroll behavior.
+- Raising status/action/button text to 16sp may require width tuning for long labels and small screens.
+- Replacing `brokenLevels` with one `isBroken` selection changes the in-app model contract; update only feat-1124 search usage and its focused existing assertions, not production form mappings.
+- API query serialization must emit no `filters[IS_BROKEN][1]` or `[2]` key, while existing multi-select fields retain their zero-based indexing.
 
-## Unknowns
-- The high-volume crash has no stack trace. Static code identifies all-feature overlay creation as a major rendering/memory risk, but runtime stability remains NOT VERIFIED until reproduced on device.
-- Backend acceptance of filter-only requests without bounds, corrected search codes, one-sided dates, and inclusive UTC end dates remains an existing integration gate.
+## Assumptions and Unknowns
+- The user did not specify a target field height; use a 40dp visible field box as a compact implementation choice and retain the existing labels, white fill, and rectangular corners.
+- Physical-device appearance and touch/scroll behavior still require device evidence. Prior ADB startup was unavailable in this environment.
+- Backend support for corrected option semantics has no request/response trace and remains NOT VERIFIED.

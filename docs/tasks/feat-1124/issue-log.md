@@ -37,3 +37,29 @@
 - Evidence: User report and current source/layout.
 - Implementation: Search collapses conditions and expands results; status pill hugs text; operation reads 檢視 in an outlined button.
 - Next action: verification / confirm the sheet and row styling on device.
+
+## ISS-1124-04 — Search section controls and result typography need another correction
+
+- Task: feat-1124
+- Phase: implementation
+- Category: implementation_regression
+- Priority: P2
+- Status: resolved
+- Impact: Section arrows are unclear, condition action buttons remain visible when fields collapse, text boxes look too tall/rounded, and status/action alignment and size do not match the requested design.
+- Expected: Clear plus/minus affordances; Clear/Search collapse with condition fields; compact square white fields; centered 16sp status/action with similar control heights and a 0.5dp Inspect corner radius.
+- Evidence: User correction on 2026-11-24 and current layout/source inspection.
+- Implementation: Added circular plus/minus vector icons, grouped the fields and Clear/Search row under one collapsible container, set the visible text box to 40dp with a 48dp touch target, centered and enlarged result controls, and set the Inspect corner radius to 0.5dp.
+- Next action: Verification / confirm the visual controls and section interaction on an Android device.
+
+## ISS-1124-05 — Silt and damage search options use outdated mappings
+
+- Task: feat-1124
+- Phase: implementation
+- Category: implementation_regression
+- Priority: P2
+- Status: resolved
+- Impact: Search currently maps silt to 0=否/1=是 and damage to multi-select 0=無/1=輕度/2=嚴重, contrary to the latest user correction.
+- Expected: `IS_SILT` single choice 0=無/1=輕度/2=嚴重 and `IS_BROKEN` single choice 0=否/1=是, each sent only at index `[0]`.
+- Evidence: User correction on 2026-11-24 and current option/serializer source inspection.
+- Implementation: Replaced silt and damage option values/labels with the approved single-choice mappings and serialize both only at query index `[0]`; updated the existing query and option assertions.
+- Next action: Verification / confirm backend interpretation using a redacted request/response trace.

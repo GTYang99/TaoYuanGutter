@@ -1,3 +1,60 @@
+# Plan Review — Iteration 7
+
+Task: feat-1124
+Reviewer: Plan Critic Agent
+Review Date: 2026-11-24
+**Result: APPROVED**
+
+## Summary
+
+Iteration 7 addresses the latest search-option mapping and UI details. `IS_SILT` is specified as a single choice with 0=無, 1=輕度, 2=嚴重; `IS_BROKEN` is a single choice with 0=否, 1=是. Both serialize only at index 0, while other multi-select mappings remain indexed. The plan includes the option model, Retrofit query model, bottom-sheet wiring, existing focused tests, and the form-mapping boundary.
+
+The conditions section now includes both the fields and Clear/Search row; section affordances use circular plus/minus icons. UI acceptance covers 16sp labels, equal Clear/Search outer dimensions, 40dp square white text fields, centered result labels, matching 16sp status/action text, and a 36dp outlined action button with 0.5dp corner radius.
+
+The 40dp field height is explicitly recorded as a reversible implementation assumption because the user described the current fields as too tall without specifying an exact dimension. Device validation is included, and the plan notes preserving a 48dp touch target if needed.
+
+## Review Checklist
+
+| Item | Result | Notes |
+|---|---|---|
+| Requirements understood | PASS | Latest search-only mappings supersede earlier option values; production form mappings remain out of scope. |
+| Acceptance Criteria complete | PASS | AC-001/002/005/008/009 name the updated selection, query, collapse, and geometry behavior. |
+| Repository analysis complete | PASS | Current single/multi-choice wiring, query model, section visibility, field sizing, and result-row styling are identified. |
+| Architecture impact reasonable | PASS | Changes stay within existing search UI, option/model serialization, and focused test boundaries. |
+| Affected files identified | PASS | UI layouts/drawables, search option/model classes, focused tests, and task artifacts are listed. |
+| Dependencies identified | PASS | Existing Material Components and view binding are reused; no dependency or backend contract change is planned. |
+| Risks evaluated | PASS | 40dp touch sizing, 16sp truncation, API interpretation, and regression scope are documented. |
+| Test Plan complete | PASS | Existing JVM assertions cover single index-0 query values and unchanged other multi-select/date behavior; build and device cases are specified. |
+| Regression Plan complete | PASS | Other filter indexes, date semantics, result list/map behavior, loading, and production form mappings are protected. |
+| Open Questions documented | PASS | No planning decision remains; corrected backend semantics remain an explicit verification gate. |
+| Implementation steps actionable | PASS | Steps cover section container, icons, field geometry, option wiring, serialization, and tests. |
+| Scope appropriate | PASS | Changes are limited to the feat-1124 search workflow and do not modify production form mappings. |
+| Task size appropriate | PASS | The UI and API mapping fixes are a coherent search-filter bugfix. |
+| Rollback strategy | PASS | Revert the follow-up fix commit while preserving earlier feature changes and unrelated files. |
+
+## Findings
+
+### Suggestion — Touch target around compact fields
+
+Severity: **Suggestion**
+Category: Accessibility / UI validation
+Description: The 40dp visible input box is a documented implementation assumption and may reduce the touch target if applied as the entire interactive height.
+Recommendation: Keep the visible box at 40dp while ensuring the interactive wrapper can reach 48dp, then verify on a device. The plan already records this mitigation as a risk.
+
+## Blocking Issues
+
+None.
+
+## Decision
+
+**APPROVED** → Implementation.
+
+## State Update
+
+`phase: plan_review`; `status: approved`; `plan_review.result: APPROVED`; `iteration: 7`; `next_action: implementation`.
+
+---
+
 # Plan Review — Iteration 6
 
 Task: feat-1124
