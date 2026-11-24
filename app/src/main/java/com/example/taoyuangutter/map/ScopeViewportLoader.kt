@@ -3,6 +3,7 @@ package com.example.taoyuangutter.map
 import com.example.taoyuangutter.api.ApiResult
 import com.example.taoyuangutter.api.GeoFeature
 import com.example.taoyuangutter.api.GutterRepository
+import com.example.taoyuangutter.api.ScopeSearchFilters
 import com.google.android.gms.maps.GoogleMap
 
 class ScopeViewportLoader(
@@ -24,7 +25,10 @@ class ScopeViewportLoader(
         )
     }
 
-    suspend fun load(token: String): ApiResult<ScopeLoadResult> {
+    suspend fun load(
+        token: String,
+        filters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
+    ): ApiResult<ScopeLoadResult> {
         val bounds = visibleBoundsOrNull()
             ?: return ApiResult.Error(message = "Map not ready")
         return when (val result = repository.getGuttersByScope(
@@ -32,7 +36,8 @@ class ScopeViewportLoader(
             maxLat = bounds.maxLat,
             minLng = bounds.minLng,
             maxLng = bounds.maxLng,
-            token = token
+            token = token,
+            filters = filters
         )) {
             is ApiResult.Success -> ApiResult.Success(
                 ScopeLoadResult(result.data.data?.features ?: emptyList())

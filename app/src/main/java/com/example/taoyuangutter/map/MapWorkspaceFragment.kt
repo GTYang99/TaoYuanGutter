@@ -30,6 +30,7 @@ import com.example.taoyuangutter.api.DitchNode
 import com.example.taoyuangutter.api.GutterApiClient
 import com.example.taoyuangutter.api.GutterRepository
 import com.example.taoyuangutter.api.NoDitchPoint
+import com.example.taoyuangutter.api.ScopeSearchFilters
 import com.example.taoyuangutter.common.LocationPickEvents
 import com.example.taoyuangutter.common.PhotoImgIdTraceDebugger
 import com.example.taoyuangutter.common.PhotoUriStore
@@ -87,7 +88,8 @@ class MapWorkspaceFragment : Fragment(),
     OnMapReadyCallback,
     AddGutterBottomSheet.LocationPickerHost,
     LayersBottomSheet.Host,
-    AddGutterListBottomSheet.Host {
+    AddGutterListBottomSheet.Host,
+    GutterSearchBottomSheet.Host {
 
     private var _binding: ActivityMainBinding? = null
     private val binding get() = _binding!!
@@ -95,6 +97,26 @@ class MapWorkspaceFragment : Fragment(),
 
     private var googleMap: GoogleMap? = null
     private var isOfflineMainMode: Boolean = false
+    private var draftSearchFilters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
+    private var appliedSearchFilters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
+    private var searchResults: List<GutterSearchResult> = emptyList()
+    private var hasRetainedSearchSnapshot = false
+    private var isFilterSearchLoading = false
+    private var filterSearchSessionToken: String? = null
+    private var hasInitializedFilterSearchSession = false
+    private var filterSheet: GutterSearchBottomSheet? = null
+    private data class PendingFilterRequest(
+        val previousAppliedFilters: ScopeSearchFilters,
+        val previousDraftFilters: ScopeSearchFilters,
+        val isClear: Boolean
+    )
+    private var pendingFilterRequest: PendingFilterRequest? = null
+    private data class PendingSearchInspect(
+        val spiNum: String,
+        val layerWasVisible: Boolean,
+        val previousColor: Int
+    )
+    private var pendingSearchInspect: PendingSearchInspect? = null
     private var currentSheetBottomInsetPx: Int = 0
     private var lastInspectRouteRefitInsetPx: Int = -1
     private var addGutterBaseBottomMarginPx: Int? = null
@@ -181,11 +203,14 @@ class MapWorkspaceFragment : Fragment(),
     }
     private val scopeMapCoordinator by lazy {
         ScopeMapCoordinator(
-            loadViewport = scopeViewportLoader::load,
+            loadViewport = { token, filters -> scopeViewportLoader.load(token, filters) },
             drawFeatures = { features, savedGroupId ->
                 scopeGutterPolylineController.replaceFeatures(features, savedGroupId)
             },
-            savedGroupIdProvider = { LoginActivity.getSavedGroupId(requireContext()) }
+            savedGroupIdProvider = { LoginActivity.getSavedGroupId(requireContext()) },
+            isTokenCurrent = { token ->
+                isAdded && LoginActivity.getSavedToken(requireContext()) == token
+            }
         )
     }
     private val mapOverlayController by lazy {
@@ -310,6 +335,7 @@ class MapWorkspaceFragment : Fragment(),
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
             isInspecting = false
+            restoreSearchInspectState()
             if (result.resultCode == GutterInspectActivity.RESULT_EDIT_DITCH) {
                 handleInspectEditResult(result.data)
             } else {
@@ -400,6 +426,13 @@ class MapWorkspaceFragment : Fragment(),
         mapOverlayController.releaseOfflineOverlays()
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null && ensureFilterSearchSession() && !LoginActivity.getSavedToken(requireContext()).isNullOrBlank()) {
+            requestBackgroundScopeRefresh()
+        }
     }
 
     override fun onDestroy() {
@@ -640,6 +673,8 @@ class MapWorkspaceFragment : Fragment(),
     }
 
     private fun setupButtons() {
+        mainBlockingUiController.setFilterButtonAvailable(!isOfflineMainMode)
+        binding.btnFilter.setOnClickListener { showGutterSearchSheet() }
         binding.btnLogout.setOnClickListener {
             if (isOfflineMainMode) {
                 authNavigator.clearAuthAndGoLogin()
@@ -697,6 +732,155 @@ class MapWorkspaceFragment : Fragment(),
         binding.measurePanel.btnMeasureReset.setOnClickListener { measureManager?.reset() }
         binding.measurePanel.btnMeasureClose.setOnClickListener { exitMeasureMode() }
         binding.btnAddGutter.setOnClickListener { openAddGutterFlow() }
+    }
+
+    override fun currentDraftFilters(): ScopeSearchFilters {
+        ensureFilterSearchSession()
+        return draftSearchFilters
+    }
+
+    override fun currentSearchResults(): List<GutterSearchResult> = searchResults
+
+    override fun isSearchActive(): Boolean = appliedSearchFilters.hasAnyFilters()
+
+    override fun isSearchLoading(): Boolean = isFilterSearchLoading
+
+    override fun onDraftFiltersChanged(filters: ScopeSearchFilters) {
+        draftSearchFilters = filters.normalized()
+    }
+
+    override fun onSearchRequested(filters: ScopeSearchFilters) {
+        requestFilterSearch(filters.normalized(), isClear = false)
+    }
+
+    override fun onClearRequested() {
+        requestFilterSearch(ScopeSearchFilters.EMPTY, isClear = true)
+    }
+
+    override fun onResultInspectRequested(spiNum: String) {
+        inspectSearchResult(spiNum)
+    }
+
+    private fun showGutterSearchSheet() {
+        if (isOfflineMainMode) return
+        ensureFilterSearchSession()
+        val current = childFragmentManager.findFragmentByTag(GutterSearchBottomSheet.TAG) as? GutterSearchBottomSheet
+        if (current != null) {
+            filterSheet = current
+            return
+        }
+        GutterSearchBottomSheet().also {
+            filterSheet = it
+            it.show(childFragmentManager, GutterSearchBottomSheet.TAG)
+        }
+    }
+
+    private fun requestFilterSearch(filters: ScopeSearchFilters, isClear: Boolean) {
+        if (isFilterSearchLoading) return
+        ensureFilterSearchSession()
+        val token = LoginActivity.getSavedToken(requireContext())
+        if (token.isNullOrBlank()) {
+            authNavigator.goToLogin()
+            return
+        }
+        pendingFilterRequest = PendingFilterRequest(
+            previousAppliedFilters = appliedSearchFilters,
+            previousDraftFilters = draftSearchFilters,
+            isClear = isClear
+        )
+        draftSearchFilters = filters.normalized()
+        appliedSearchFilters = draftSearchFilters
+        isFilterSearchLoading = true
+        renderFilterSearchState()
+        if (!canRunMainMapScopeQuery()) {
+            isFilterSearchLoading = false
+            restorePendingFilterRequestState()
+            renderFilterSearchState()
+            showFilterSearchError(
+                getString(if (isClear) R.string.gutter_search_error_clear_failed else R.string.gutter_search_error_map_unavailable)
+            )
+            return
+        }
+        val executionId = scopeMapCoordinator.load(
+            scope = lifecycleScope,
+            config = buildScopeLoadConfig(
+                showFeedback = true,
+                filters = appliedSearchFilters,
+                isFilterOperation = !isClear,
+                isClearOperation = isClear
+            ),
+            hooks = buildScopeLoadHooks()
+        )
+        if (executionId == null) {
+            isFilterSearchLoading = false
+            restorePendingFilterRequestState()
+            renderFilterSearchState()
+            showFilterSearchError(
+                getString(if (isClear) R.string.gutter_search_error_clear_failed else R.string.gutter_search_error_map_unavailable)
+            )
+        }
+    }
+
+    private fun ensureFilterSearchSession(): Boolean {
+        val token = LoginActivity.getSavedToken(requireContext())
+        if (filterSearchSessionToken == token) return false
+        val shouldClearPreviousSession = hasInitializedFilterSearchSession
+        filterSearchSessionToken = token
+        hasInitializedFilterSearchSession = true
+        draftSearchFilters = ScopeSearchFilters.EMPTY
+        appliedSearchFilters = ScopeSearchFilters.EMPTY
+        searchResults = emptyList()
+        hasRetainedSearchSnapshot = false
+        isFilterSearchLoading = false
+        pendingFilterRequest = null
+        if (shouldClearPreviousSession) scopeGutterPolylineController.clear()
+        filterSheet?.renderDraftFilters(draftSearchFilters)
+        renderFilterSearchState()
+        return shouldClearPreviousSession
+    }
+
+    private fun resetFilterState() {
+        filterSearchSessionToken = null
+        draftSearchFilters = ScopeSearchFilters.EMPTY
+        appliedSearchFilters = ScopeSearchFilters.EMPTY
+        searchResults = emptyList()
+        hasRetainedSearchSnapshot = false
+        isFilterSearchLoading = false
+        pendingFilterRequest = null
+        scopeGutterPolylineController.clear()
+        filterSheet?.renderDraftFilters(draftSearchFilters)
+        renderFilterSearchState()
+    }
+
+    private fun restorePendingFilterRequestState() {
+        val pending = pendingFilterRequest ?: return
+        appliedSearchFilters = pending.previousAppliedFilters
+        if (pending.isClear) draftSearchFilters = pending.previousDraftFilters
+        pendingFilterRequest = null
+        filterSheet?.renderDraftFilters(draftSearchFilters)
+    }
+
+    private fun renderFilterSearchState() {
+        if (_binding == null) return
+        val active = appliedSearchFilters.hasAnyFilters()
+        mainBlockingUiController.setFilterBadge(
+            text = searchResults.size.toString(),
+            visible = active
+        )
+        binding.btnFilter.contentDescription = getString(
+            if (active) R.string.gutter_search_badge_description else R.string.gutter_search_open,
+            searchResults.size
+        )
+        filterSheet?.renderSearchState(searchResults, isFilterSearchLoading, active)
+    }
+
+    private fun showFilterSearchError(message: String) {
+        if (!isAdded) return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.gutter_search_error_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun setupLocationPickerOverlay() {
@@ -1284,11 +1468,11 @@ class MapWorkspaceFragment : Fragment(),
 
     private fun currentWmtsLayer(): String = mapOverlayController.currentLayer()
 
-    private fun openInspectBottomSheet(polyline: Polyline) {
-        if (measureManager?.isMeasuring == true) return
-        if (isInspecting) return
-        val token = LoginActivity.getSavedToken(requireContext()) ?: return
-        val start = inspectFlowCoordinator.prepareStart(polyline) ?: return
+    private fun openInspectBottomSheet(polyline: Polyline): Boolean {
+        if (measureManager?.isMeasuring == true) return false
+        if (isInspecting) return false
+        val token = LoginActivity.getSavedToken(requireContext()) ?: return false
+        val start = inspectFlowCoordinator.prepareStart(polyline) ?: return false
         isInspecting = true
         isInEditingMode = true
         lockInspectUi()
@@ -1314,6 +1498,7 @@ class MapWorkspaceFragment : Fragment(),
                         mainBlockingUiController.setInspectLoading(false)
                         val launched = launchInspectSafely(result.data.intent)
                         if (!launched) {
+                            restoreSearchInspectState()
                             isInspecting = false
                             isInEditingMode = false
                             inspectPreviewIntent = null
@@ -1327,6 +1512,7 @@ class MapWorkspaceFragment : Fragment(),
                         }
                     }
                     is ApiResult.Error -> {
+                        restoreSearchInspectState()
                         isInspecting = false
                         isInEditingMode = false
                         inspectPreviewIntent = null
@@ -1341,6 +1527,41 @@ class MapWorkspaceFragment : Fragment(),
                 mainBlockingUiController.setInspectLoading(false)
             }
         }
+        return true
+    }
+
+    private fun inspectSearchResult(spiNum: String) {
+        if (isInspecting || measureManager?.isMeasuring == true) return
+        val polyline = scopeGutterPolylineController.googlePolyline(spiNum) ?: return
+        val points = scopeGutterPolylineController.points(spiNum).orEmpty()
+        val layerWasVisible = mapOverlayController.currentState().showPlan
+        val previousColor = scopeGutterPolylineController.innerColor(spiNum) ?: polyline.color
+        pendingSearchInspect = PendingSearchInspect(
+            spiNum = spiNum,
+            layerWasVisible = layerWasVisible,
+            previousColor = previousColor
+        )
+        if (!layerWasVisible) scopeGutterPolylineController.setVisible(true)
+        scopeGutterPolylineController.setInnerColor(
+            spiNum,
+            ContextCompat.getColor(requireContext(), R.color.colorPrimary)
+        )
+        filterSheet?.dismissAllowingStateLoss()
+        mapCameraController.fitCameraToWaypoints(
+            points.mapIndexed { index, point ->
+                Waypoint(WaypointType.NODE, "$spiNum-$index", point)
+            },
+            bottomOffsetRatio = 0.45,
+            maxZoom = 19f
+        )
+        if (!openInspectBottomSheet(polyline)) restoreSearchInspectState()
+    }
+
+    private fun restoreSearchInspectState() {
+        val snapshot = pendingSearchInspect ?: return
+        scopeGutterPolylineController.setInnerColor(snapshot.spiNum, snapshot.previousColor)
+        scopeGutterPolylineController.setVisible(snapshot.layerWasVisible)
+        pendingSearchInspect = null
     }
 
     private fun launchInspectSafely(intent: Intent): Boolean {
@@ -2073,12 +2294,23 @@ class MapWorkspaceFragment : Fragment(),
         if (showFeedback) requestForceScopeReload("legacy-visible-load") else requestBackgroundScopeRefresh()
     }
 
-    private fun buildScopeLoadConfig(showFeedback: Boolean): ScopeMapCoordinator.Config {
+    private fun buildScopeLoadConfig(
+        showFeedback: Boolean,
+        filters: ScopeSearchFilters = appliedSearchFilters,
+        isFilterOperation: Boolean = false,
+        isClearOperation: Boolean = false
+    ): ScopeMapCoordinator.Config {
+        val pendingRequest = pendingFilterRequest
+        val clearInProgress = isClearOperation || pendingRequest?.isClear == true
         return ScopeMapCoordinator.Config(
             isOfflineMode = isOfflineMainMode,
             isBlocked = isInEditingMode,
             token = LoginActivity.getSavedToken(requireContext()),
-            showFeedback = showFeedback
+            showFeedback = showFeedback,
+            filters = filters,
+            preserveEmptyResults = hasRetainedSearchSnapshot && !clearInProgress,
+            isFilterOperation = isFilterOperation || (pendingRequest != null && !pendingRequest.isClear),
+            updateSearchResults = isFilterOperation || filters.hasAnyFilters() || hasRetainedSearchSnapshot || pendingRequest != null
         )
     }
 
@@ -2088,9 +2320,17 @@ class MapWorkspaceFragment : Fragment(),
                 submittedPolylines.forEach { it.remove() }
                 submittedPolylines.clear()
             },
-            onLoadingStarted = { mainMapLoadIndicatorController.beginLoading(currentMainMapZoom()) },
+            onLoadingStarted = {
+                mainMapLoadIndicatorController.beginLoading(currentMainMapZoom())
+                if (appliedSearchFilters.hasAnyFilters()) {
+                    isFilterSearchLoading = true
+                    renderFilterSearchState()
+                }
+            },
             onLoadingFinished = {
                 mainMapLoadIndicatorController.finishLoading(currentMainMapZoom())
+                isFilterSearchLoading = false
+                renderFilterSearchState()
                 forceReloadInFlightId = null
                 pendingInspectPreviewReload?.let { pending ->
                     pendingInspectPreviewReload = null
@@ -2098,12 +2338,20 @@ class MapWorkspaceFragment : Fragment(),
                 }
                 consumePendingForceReloadIfPossible()
             },
-            onLoadingFailed = { _, _ ->
+            onLoadingFailed = { _, message ->
                 mainMapLoadIndicatorController.failLoading(currentMainMapZoom())
+                isFilterSearchLoading = false
+                val pendingRequest = pendingFilterRequest
+                if (pendingRequest != null) {
+                    restorePendingFilterRequestState()
+                    showFilterSearchError(message)
+                }
+                renderFilterSearchState()
                 forceReloadInFlightId = null
                 consumePendingForceReloadIfPossible()
             },
             onAuthExpired = { _, message ->
+                resetFilterState()
                 authExpiredHandler.handleIfAuthExpired(
                     ApiResult.Error(
                         message = message,
@@ -2113,7 +2361,35 @@ class MapWorkspaceFragment : Fragment(),
                     saveWaypointsAsPendingDraft(currentWaypoints)
                 }
             },
-            onSilentError = { _, message -> android.util.Log.w("ScopeSearch", "查詢失敗: $message") }
+            onSilentError = { _, message -> android.util.Log.w("ScopeSearch", "查詢失敗: $message") },
+            onResultsCommitted = { _, features, updateResults ->
+                if (updateResults) {
+                    searchResults = GutterSearchResultMapper.fromFeatures(
+                        features,
+                        scopeGutterPolylineController::hasDrawableLine
+                    )
+                    hasRetainedSearchSnapshot = true
+                    isFilterSearchLoading = false
+                    pendingFilterRequest = null
+                    renderFilterSearchState()
+                }
+            },
+            onEmptySearchResult = {
+                isFilterSearchLoading = false
+                pendingFilterRequest = null
+                renderFilterSearchState()
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.gutter_search_empty_result),
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            onFilterRequestFailed = { _, message ->
+                isFilterSearchLoading = false
+                restorePendingFilterRequestState()
+                renderFilterSearchState()
+                showFilterSearchError(message)
+            }
         )
     }
 

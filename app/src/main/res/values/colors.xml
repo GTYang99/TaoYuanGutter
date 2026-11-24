@@ -30,6 +30,12 @@
     <color name="dashboard_pending_drawing">#1962FF</color>
     <color name="dashboard_pending_fix">#FF58E0</color>
     <color name="dashboard_completed">#000000</color>
+    <color name="gutter_search_status_done">#000000</color>
+    <color name="gutter_search_status_correction">#FF58E0</color>
+    <color name="gutter_search_status_import">#FFC300</color>
+    <color name="gutter_search_status_draw">#562ECB</color>
+    <color name="gutter_search_status_unknown">#6B7280</color>
+    <color name="gutter_search_badge_background">#D32F2F</color>
 
     <color name="colorSecondary">#03DAC6</color>
     <color name="colorSecondaryVariant">#018786</color>

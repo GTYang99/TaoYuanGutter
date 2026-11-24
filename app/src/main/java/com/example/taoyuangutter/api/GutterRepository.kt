@@ -298,7 +298,8 @@ class GutterRepository(
         maxLat: Double,
         minLng: Double,
         maxLng: Double,
-        token: String
+        token: String,
+        filters: ScopeSearchFilters = ScopeSearchFilters.EMPTY
     ): ApiResult<ScopeSearchResponse> {
         return try {
             val response = api.getScopeSearch(
@@ -306,6 +307,7 @@ class GutterRepository(
                 maxLat        = maxLat,
                 minLng        = minLng,
                 maxLng        = maxLng,
+                filters       = filters.toQueryMap(),
                 authorization = "Bearer $token"
             )
             val body = response.body()

@@ -71,6 +71,40 @@
         android:orientation="vertical"
         app:layout_constraintTop_toBottomOf="@id/btnLogout"
         app:layout_constraintEnd_toEndOf="parent">
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/btnFilter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/gutter_search_open"
+                android:src="@drawable/ic_tune"
+                android:visibility="gone"
+                app:backgroundTint="@color/white"
+                app:fabSize="mini"
+                app:tint="@color/colorPrimary" />
+
+            <TextView
+                android:id="@+id/tvFilterBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_filter_count_badge"
+                android:elevation="8dp"
+                android:gravity="center"
+                android:minWidth="20dp"
+                android:paddingStart="5dp"
+                android:paddingEnd="5dp"
+                android:text="0"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+
         <!-- 測距模式按鈕（面板開啟時唯一保留的主地圖入口） -->
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/btnMeasureDistance"

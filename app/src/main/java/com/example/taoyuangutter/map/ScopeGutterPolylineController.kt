@@ -54,6 +54,9 @@ class ScopeGutterPolylineController(
         var isClickable: Boolean
         var tag: Any?
 
+        fun googlePolyline(): Polyline? = null
+        fun points(): List<LatLng>? = googlePolyline()?.points
+
         fun remove()
     }
 
@@ -75,6 +78,8 @@ class ScopeGutterPolylineController(
     private class GoogleMapScopePolylineHandle(
         private val polyline: Polyline
     ) : ScopePolylineHandle {
+        override fun googlePolyline(): Polyline = polyline
+
         override var color: Int
             get() = polyline.color
             set(value) {
@@ -124,6 +129,25 @@ class ScopeGutterPolylineController(
     }
 
     fun entries(): Set<Map.Entry<String, ScopePolylineSet>> = scopePolylines.entries
+
+    /** True when a valid, drawable line handle exists, even if its layer is hidden. */
+    fun hasDrawableLine(spiNum: String): Boolean = scopePolylines.containsKey(spiNum)
+
+    fun googlePolyline(spiNum: String): Polyline? =
+        scopePolylines[spiNum]?.inner?.googlePolyline()
+
+    fun points(spiNum: String): List<LatLng>? =
+        scopePolylines[spiNum]?.inner?.points()
+
+    fun isGloballyVisible(): Boolean = isGlobalVisible
+
+    fun innerColor(spiNum: String): Int? = scopePolylines[spiNum]?.inner?.color
+
+    fun setInnerColor(spiNum: String, color: Int): Boolean {
+        val inner = scopePolylines[spiNum]?.inner ?: return false
+        inner.color = color
+        return true
+    }
 
     fun highlightInner(spiNum: String, color: Int) {
         scopePolylines[spiNum]?.inner?.color = color

@@ -21,6 +21,9 @@ class MainBlockingUiController(
     private var photoUploadCompleted = 0
     private var photoUploadFailed = 0
     private var targetPanelVisible = false
+    private var mainButtonsVisible = true
+    private var filterButtonAvailable = false
+    private var filterBadgeRequested = false
     private var spinnerAnimator: ObjectAnimator? = null
 
     fun setInspectLoading(visible: Boolean, message: String? = null) {
@@ -70,7 +73,27 @@ class MainBlockingUiController(
         }
     }
 
+    fun setFilterButtonAvailable(available: Boolean) {
+        filterButtonAvailable = available
+        binding.btnFilter.isEnabled = available
+        binding.btnFilter.isClickable = available
+        applyFilterButtonVisibility()
+    }
+
+    fun setFilterBadge(text: String, visible: Boolean) {
+        binding.tvFilterBadge.text = text
+        filterBadgeRequested = visible
+        applyFilterButtonVisibility()
+    }
+
+    private fun applyFilterButtonVisibility() {
+        val showButton = mainButtonsVisible && filterButtonAvailable
+        binding.btnFilter.visibility = if (showButton) View.VISIBLE else View.GONE
+        binding.tvFilterBadge.visibility = if (showButton && filterBadgeRequested) View.VISIBLE else View.GONE
+    }
+
     private fun setMainButtonsVisible(visible: Boolean) {
+        mainButtonsVisible = visible
         val value = if (visible) View.VISIBLE else View.GONE
         binding.btnLogout.visibility = value
         binding.btnAddGutter.visibility = value
@@ -80,6 +103,7 @@ class MainBlockingUiController(
         binding.btnMyLocation.visibility = value
         binding.btnReportNoDitch.visibility = value
         binding.btnMeasureDistance.visibility = value
+        applyFilterButtonVisibility()
     }
 
     private fun applyTargetPanelPolicy() {
@@ -108,6 +132,7 @@ class MainBlockingUiController(
         setFabEnabled(binding.btnMyLocation, enabled)
         setFabEnabled(binding.btnReportNoDitch, enabled)
         setFabEnabled(binding.btnMeasureDistance, enabled)
+        setFabEnabled(binding.btnFilter, enabled && filterButtonAvailable)
         binding.btnLogout.isEnabled = enabled
         binding.btnLogout.isClickable = enabled
         binding.btnLogout.alpha = if (enabled) 1f else 0.35f

@@ -4,6 +4,7 @@ import com.example.taoyuangutter.api.ApiResult
 import com.example.taoyuangutter.api.GeoFeature
 import com.example.taoyuangutter.api.GeoGeometry
 import com.example.taoyuangutter.api.GeoProperties
+import com.example.taoyuangutter.api.ScopeSearchFilters
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -203,12 +204,147 @@ class ScopeMapCoordinatorTest {
         assertEquals(0, drawCallCount)
     }
 
+    @Test
+    fun emptyFilteredResponsePreservesMapAndReportsEmptyResult() = runBlocking {
+        val emptyResultPreserved = CompletableDeferred<Unit>()
+        var receivedFilters: ScopeSearchFilters? = null
+        var drawCallCount = 0
+        val coordinator = ScopeMapCoordinator(
+            loadViewport = { _, filters ->
+                receivedFilters = filters
+                ApiResult.Success(ScopeViewportLoader.ScopeLoadResult(emptyList()))
+            },
+            drawFeatures = { _, _ -> drawCallCount += 1 },
+            savedGroupIdProvider = { 7 }
+        )
+        val filters = ScopeSearchFilters(spiNum = "TY-001")
+        val hooks = ScopeMapCoordinator.Hooks(
+            onBeforeDraw = { _ -> },
+            onLoadingStarted = { _ -> },
+            onLoadingFinished = { _ -> emptyResultPreserved.complete(Unit) },
+            onLoadingFailed = { _, _ -> },
+            onSilentError = { _, _ -> },
+            onEmptySearchResult = { emptyResultPreserved.complete(Unit) }
+        )
+
+        coordinator.load(
+            this,
+            ScopeMapCoordinator.Config(
+                isOfflineMode = false,
+                isBlocked = false,
+                token = "token",
+                showFeedback = true,
+                filters = filters,
+                preserveEmptyResults = true
+            ),
+            hooks
+        )
+        emptyResultPreserved.await()
+
+        assertEquals(filters, receivedFilters)
+        assertEquals(0, drawCallCount)
+    }
+
+    @Test
+    fun firstEmptyFilteredResponseClearsScopeAndReportsEmptyResult() = runBlocking {
+        val emptyResultReported = CompletableDeferred<Unit>()
+        val drawnFeatures = CompletableDeferred<List<GeoFeature>>()
+        val coordinator = buildCoordinator(
+            loader = { ApiResult.Success(ScopeViewportLoader.ScopeLoadResult(emptyList())) },
+            drawFeatures = { features, _ -> drawnFeatures.complete(features) }
+        )
+        val hooks = ScopeMapCoordinator.Hooks(
+            onBeforeDraw = { _ -> },
+            onLoadingStarted = { _ -> },
+            onLoadingFinished = { _ -> },
+            onLoadingFailed = { _, _ -> },
+            onSilentError = { _, _ -> },
+            onEmptySearchResult = { emptyResultReported.complete(Unit) }
+        )
+
+        coordinator.load(
+            this,
+            ScopeMapCoordinator.Config(
+                isOfflineMode = false,
+                isBlocked = false,
+                token = "token",
+                showFeedback = true,
+                filters = ScopeSearchFilters(spiNum = "TY-001"),
+                isFilterOperation = true,
+                updateSearchResults = true
+            ),
+            hooks
+        )
+
+        assertEquals(emptyList<GeoFeature>(), drawnFeatures.await())
+        emptyResultReported.await()
+    }
+
+    @Test
+    fun responseFromExpiredFilterSessionDoesNotCommitAndFinishesLoading() = runBlocking {
+        val loadingFinished = CompletableDeferred<Unit>()
+        var drawCallCount = 0
+        val coordinator = ScopeMapCoordinator(
+            loadViewport = { _, _ ->
+                ApiResult.Success(ScopeViewportLoader.ScopeLoadResult(listOf(feature("OLD-SESSION"))))
+            },
+            drawFeatures = { _, _ -> drawCallCount += 1 },
+            savedGroupIdProvider = { 7 },
+            isTokenCurrent = { false }
+        )
+        val hooks = ScopeMapCoordinator.Hooks(
+            onBeforeDraw = { _ -> },
+            onLoadingStarted = { _ -> },
+            onLoadingFinished = { loadingFinished.complete(Unit) },
+            onLoadingFailed = { _, _ -> },
+            onSilentError = { _, _ -> }
+        )
+
+        coordinator.load(
+            this,
+            ScopeMapCoordinator.Config(
+                isOfflineMode = false,
+                isBlocked = false,
+                token = "expired-token",
+                showFeedback = true,
+                filters = ScopeSearchFilters(spiNum = "TY-001"),
+                isFilterOperation = true
+            ),
+            hooks
+        )
+
+        loadingFinished.await()
+        assertEquals(0, drawCallCount)
+    }
+
+    @Test
+    fun emptyUnfilteredResponseStillClearsTheMap() = runBlocking {
+        val drawCompleted = CompletableDeferred<List<GeoFeature>>()
+        val coordinator = buildCoordinator(
+            loader = { ApiResult.Success(ScopeViewportLoader.ScopeLoadResult(emptyList())) },
+            drawFeatures = { features, _ -> drawCompleted.complete(features) }
+        )
+
+        coordinator.load(
+            this,
+            ScopeMapCoordinator.Config(
+                isOfflineMode = false,
+                isBlocked = false,
+                token = "token",
+                showFeedback = false
+            ),
+            noopHooks()
+        )
+
+        assertEquals(emptyList<GeoFeature>(), drawCompleted.await())
+    }
+
     private fun buildCoordinator(
         loader: suspend (String) -> ApiResult<ScopeViewportLoader.ScopeLoadResult>,
         drawFeatures: (List<GeoFeature>, Int) -> Unit = { _, _ -> }
     ): ScopeMapCoordinator {
         return ScopeMapCoordinator(
-            loadViewport = loader,
+            loadViewport = { token, _ -> loader(token) },
             drawFeatures = drawFeatures,
             savedGroupIdProvider = { 7 }
         )

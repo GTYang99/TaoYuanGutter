@@ -91,6 +91,24 @@ class ScopeGutterPolylineControllerTest {
         assertFalse(inner.isClickable)
     }
 
+    @Test
+    fun hiddenLineRemainsAvailableForResultInspectionAndCanBeHighlighted() {
+        val renderer = FakeRenderer()
+        val controller = ScopeGutterPolylineController(renderer = renderer)
+        controller.drawFeatures(listOf(feature("A")), savedGroupId = 7)
+        val originalColor = controller.innerColor("A")
+
+        controller.setVisible(false)
+
+        assertTrue(controller.hasDrawableLine("A"))
+        assertFalse(controller.entries().single().value.inner.isVisible)
+        assertTrue(controller.setInnerColor("A", 0xFF6236FF.toInt()))
+        assertEquals(0xFF6236FF.toInt(), controller.innerColor("A"))
+        controller.setInnerColor("A", originalColor!!)
+        assertEquals(originalColor, controller.innerColor("A"))
+        assertFalse(controller.isGloballyVisible())
+    }
+
     private class FakeRenderer : ScopeGutterPolylineController.ScopePolylineRenderer {
         val handles = mutableListOf<FakeHandle>()
 

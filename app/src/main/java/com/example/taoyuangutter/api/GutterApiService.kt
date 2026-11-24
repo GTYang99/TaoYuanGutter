@@ -16,6 +16,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 internal fun redactLocationCoordinatesForLogging(message: String): String =
     message.replace(Regex("([?&](?:lng|lat)=)[^&\\s]+", RegexOption.IGNORE_CASE)) { match ->
@@ -106,6 +107,7 @@ interface GutterApiService {
         @Query("maxLat") maxLat: Double,
         @Query("minLng") minLng: Double,
         @Query("maxLng") maxLng: Double,
+        @QueryMap filters: Map<String, String>,
         @Header("Authorization") authorization: String
     ): Response<ScopeSearchResponse>
 
