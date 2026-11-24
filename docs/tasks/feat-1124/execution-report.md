@@ -114,4 +114,4 @@ The first sandboxed Gradle attempts were blocked before compilation by the exter
 | AC-008 | Circular plus/minus icons and one conditions content container holding fields and Clear/Search. | Build PASS; interaction NOT VERIFIED on device. |
 | AC-009 | Prior date-panel fix remains unchanged; compact field dimensions adjusted. | Prior date tests/build PASS; current sheet geometry NOT VERIFIED on device. |
 
-Developer handoff is ready after the iteration 7 fix commit. Independent Verification must target that fixed commit; physical device appearance, corrected backend filter interpretation, and CI remain pending.
+Implementation fix commit: `e3fc4b7d` (`fix(feat-1124): refine search filters and result controls`). Independent Verification must target this fixed revision; physical device appearance, corrected backend filter interpretation, and CI remain pending.
