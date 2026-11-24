@@ -19,26 +19,43 @@ Date: 2026-11-24
 | APK | `:app:assembleDebug` | PASS | `app/build/outputs/apk/debug/app-debug.apk` |
 | Package | Gradle `applicationId` | `com.example.taoyuangutter` | Build variant: `debug`. |
 | Git staging review | `git diff --cached --name-only` | PASS | Only feat-1124 source, tests, resources, and task artifacts were staged. |
-| Whitespace review | `git diff --cached --check` | REVIEW NOTE | Reports trailing spaces in the approved `plan.md` and `plan-review.md` artifacts copied from Planning. Production source files have no reported whitespace issues; approved planning evidence was left unchanged. |
+| Whitespace review | `git diff --cached --check` | PASS | The staged feat-1124 changes contain no whitespace errors. |
 
 The first sandboxed Gradle attempt could not create the external Gradle wrapper cache lock (`Operation not permitted`). The same validation command was rerun with controlled cache-write permission and passed. No source files were affected by the failed attempt.
+
+## User Correction Implementation
+
+- Matched Clear and Search button height, weight, minimum size, insets, and corner radius.
+- Added persistent labels above condition text fields to prevent SPI_NUM and XY_NUM titles from overlapping their inputs.
+- Added a visible drag handle and configured the active search results sheet to start at a draggable partial height, with an expanded full-page state.
+- Changed scope queries so any active filter omits all four viewport bounds. Unfiltered viewport queries still require and send visible bounds.
+- Added focused tests for bounds policy and for filtered queries running without map bounds.
+
+| Check | Command | Result | Notes |
+|---|---|---|---|
+| Unit tests and Debug APK after corrections | `./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon --console=plain` | PASS | Gradle reported `BUILD SUCCESSFUL`; process exit code 0. |
+| Scoped whitespace review | `git show --check --oneline HEAD` | PASS | Correction commit contains no whitespace errors. |
+| Correction commit | `git log -1 --oneline` | PASS | `8db8068a` (`fix(feat-1124): refine search sheet and filter queries`). |
+
+Backend acceptance of filter-only requests and physical-device interaction remain NOT VERIFIED. CI remains NOT RUN.
 
 ## Acceptance Criteria Traceability
 
 | AC | Implementation/evidence | Developer result |
 |---|---|---|
-| AC-001 | Online-only entry and filter sheet in `MapWorkspaceFragment`, `MainBlockingUiController`, and layouts. | NOT VERIFIED on device; implementation compiled. |
-| AC-002 | `ScopeSearchFiltersTest` verifies selected query keys, values, and zero-based indexes. | Local PASS. Backend request compatibility NOT VERIFIED. |
+| AC-001 | Online-only entry and filter sheet in `MapWorkspaceFragment`, `MainBlockingUiController`, and layouts; matching button dimensions and labels above SPI_NUM/XY_NUM fields. | Implementation compiled; button/label rendering NOT VERIFIED on device. |
+| AC-002 | `ScopeSearchFiltersTest` verifies selected query keys, values, and zero-based indexes; `ScopeViewportLoaderQueryTest` verifies filtered requests omit bounds while unfiltered requests still require visible bounds. | Local PASS. Backend acceptance of filter-only request compatibility NOT VERIFIED. |
 | AC-003 | Date unit tests verify Taiwan-to-UTC conversion, one-sided endpoints, reversal, and end-of-day boundary. | Local PASS. Backend parsing/inclusive-date behavior NOT VERIFIED. |
-| AC-004 | `ScopeMapCoordinatorTest` covers latest response and empty-result map handling; viewport loads use applied filters. | Local PASS; pan/zoom flow NOT VERIFIED on device. |
+| AC-004 | `ScopeMapCoordinatorTest`, `ScopeViewportBoundsPolicyTest`, and `ScopeViewportLoaderQueryTest` cover latest response, empty results, active-filter omission of bounds, and unfiltered bounds requirements. | Local PASS; pan/zoom flow and backend acceptance of filter-only requests NOT VERIFIED. |
 | AC-005 | Result mapper and polyline controller tests cover missing identifiers, nondrawable rows, unknown state, and hidden drawable lines. | Local PASS; end-to-end Inspect and return NOT VERIFIED on device. |
 | AC-006 | Coordinator tests cover first-empty clearing, retained-empty behavior, query failures, and stale sessions; existing auth-expiry route is reused. | Local PASS for coordinator behavior; Toast/Dialog/401 UI NOT VERIFIED on device. |
 | AC-007 | Token-scoped state reset and failed-clear restoration are implemented. | NOT VERIFIED end-to-end; no backend/device clear-failure run. |
-| AC-008 | Count is derived from retained result rows; sheet controls loading and independent section expansion. | Count/model behavior locally covered; sheet interaction NOT VERIFIED on device. |
+| AC-008 | Count is derived from retained result rows; sheet controls loading and independent section expansion. Active results start partially expanded and can be dragged to expanded state. | Count/model behavior locally covered; partial-to-full drag interaction NOT VERIFIED on device. |
 
 ## Verification Handoff
 
-- Implementation commit: `2422b154` (`feat(feat-1124): add main-map filtered search`).
+- Feature implementation commit: `2422b154` (`feat(feat-1124): add main-map filtered search`).
+- User correction commit: `8db8068a` (`fix(feat-1124): refine search sheet and filter queries`).
 - Branch: `codex/feat/feat-1124`.
 - APK: `app/build/outputs/apk/debug/app-debug.apk` (debug; package `com.example.taoyuangutter`).
 - Preconditions: Android 9+ device, test backend selected, valid test session, and data covering drawable and nondrawable result rows. Use the team's approved test account; credentials are not recorded here.
@@ -47,4 +64,4 @@ The first sandboxed Gradle attempt could not create the external Gradle wrapper 
 - CI: NOT RUN in this developer checkout; CI build/test remain pending.
 - Merge/deployment: not performed.
 
-The final developer worktree was committed with no unrelated paths staged. The task is ready for Independent Verification, but backend, device, and CI evidence remain required before Release.
+Only feat-1124 paths were committed. The pre-existing user change in `gradle/libs.versions.toml` remains unstaged and untouched. The task is ready for Independent Verification, but backend, device, and CI evidence remain required before Release.
