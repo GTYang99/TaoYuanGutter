@@ -2,8 +2,8 @@ task:
   id: feat-1124
   type: bugfix
 
-phase: implementation
-status: implementation_complete
+phase: verification
+status: verification_not_verified
 
 knowledge_resolution:
   status: resolved
@@ -23,32 +23,42 @@ implementation:
 validation:
   status: completed
   build: passed
+  unit_tests: passed
   instrumentation_compile: passed
   instrumentation_runtime: not_verified
 
 git:
   branch: codex/feat/feat-1124
-  commit: f590154e
+  commit: 5f544a4c23bb584139293837326e7278acfd6d6e
   status: committed
 
 verification:
-  result: pending
-  category: null
+  result: not_verified
+  category: environment
   failed_acceptance_criteria: []
+  not_verified_acceptance_criteria:
+    - AC-001
+    - AC-003
+    - AC-005
+    - AC-006
+    - AC-007
+    - AC-008
+    - AC-009
+    - AC-010
 
 ci:
-  build: pending
-  test: pending
+  build: not_verified
+  test: not_verified
 
 release:
   status: pending
 
 blocking:
-  - Physical device verification is unavailable because ADB cannot start its server.
+  - ADB cannot start its server because installing the smartsocket listener returns Operation not permitted; focused instrumentation runtime and visual checks are unavailable.
   - Backend request/response evidence for corrected filter codes and filter-only requests is unavailable.
-  - CI build/test evidence is unavailable; no pull request or workflow run was found.
+  - No pull request or workflow run exists for the target revision, so CI evidence is unavailable.
 debug:
   status: completed
   issue_id: ISS-1124-06
   root_cause: identified
-next_action: verification
+next_action: infrastructure
