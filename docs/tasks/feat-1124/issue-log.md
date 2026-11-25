@@ -63,3 +63,16 @@
 - Evidence: User correction on 2026-11-24 and current option/serializer source inspection.
 - Implementation: Replaced silt and damage option values/labels with the approved single-choice mappings and serialize both only at query index `[0]`; updated the existing query and option assertions.
 - Next action: Verification / confirm backend interpretation using a redacted request/response trace.
+
+## ISS-1124-06 — App crashes when opening main-map search
+
+- Task: feat-1124
+- Phase: implementation
+- Category: implementation_regression
+- Priority: P1
+- Status: open
+- Impact: User reports that tapping the main-map filter button closes the app before the search panel becomes usable.
+- Expected: Tapping the filter button opens the search panel.
+- Evidence: User-provided AndroidRuntime trace on 2026-11-25 shows `ClassCastException` in `TextInputLayout.updateInputLayoutMargins()` while `GutterSearchBottomSheet.addTextField()` adds the first input. The call is reached from `buildConditionFields()` during `onViewCreated()`. Production source at the cited line passes a generic `ViewGroup.LayoutParams`.
+- Implementation: Replaced the generic child params with `LinearLayout.LayoutParams` and added a focused instrumentation regression test that opens the sheet. The app and test compile successfully; runtime execution is still unavailable because ADB cannot start.
+- Next action: Verification / run the focused instrumentation test and confirm the filter sheet opens on Android.

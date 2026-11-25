@@ -115,3 +115,24 @@ The first sandboxed Gradle attempts were blocked before compilation by the exter
 | AC-009 | Prior date-panel fix remains unchanged; compact field dimensions adjusted. | Prior date tests/build PASS; current sheet geometry NOT VERIFIED on device. |
 
 Implementation fix commit: `e3fc4b7d` (`fix(feat-1124): refine search filters and result controls`). Independent Verification must target this fixed revision; physical device appearance, corrected backend filter interpretation, and CI remain pending.
+
+## Follow-up Crash Fix — 2026-11-25
+
+- Root cause: `TextInputLayout.addView()` requires `LinearLayout.LayoutParams`; `addTextField()` supplied the base `ViewGroup.LayoutParams`, matching the user's `ClassCastException` stack trace.
+- Fix: changed only the parameter subclass while keeping both dimensions `MATCH_PARENT`.
+- Regression coverage: added `GutterSearchBottomSheetCrashUiTest`, which opens the sheet under a minimal host fragment and waits for `onViewCreated()` to build its condition fields. This exercises the failure boundary and would crash with the previous parameter type.
+
+| Check | Command/source | Result | Evidence and limits |
+|---|---|---|---|
+| Debug APK build | `./gradlew :app:assembleDebug --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 17s`; debug APK at `app/build/outputs/apk/debug/app-debug.apk`, package `com.example.taoyuangutter`. |
+| Android instrumentation test and APK compilation | `./gradlew :app:compileDebugAndroidTestKotlin :app:assembleDebug --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 24s`; the new crash regression test compiles. |
+| Instrumentation runtime | `GutterSearchBottomSheetCrashUiTest.openingSheetBuildsConditionTextFields` | NOT VERIFIED | ADB failed to start its smartsocket listener (`Operation not permitted`), so no Android device/emulator was available to execute the test. |
+| Diff whitespace check | `git diff --check` | PASS | No whitespace errors in the scoped source and task changes. |
+
+The first sandboxed Gradle launch could not create a lock under the existing external Gradle wrapper cache (`Operation not permitted`). Both successful builds were rerun with controlled cache access. Each build used a temporary `MAPS_API_KEY=verification-placeholder` in ignored `local.properties`; the file was removed automatically after the command. No real key was read or copied.
+
+| AC | Evidence | Developer result |
+|---|---|---|
+| AC-001 | User's stack trace pinpoints the filter-sheet field construction crash; source now uses `LinearLayout.LayoutParams`; focused instrumentation regression test compiles. | Build PASS; runtime recovery NOT VERIFIED without ADB/device access. |
+
+The fix is ready for independent Verification on the new committed revision. Do not reuse the previous revision's verification result. Backend evidence, device interaction, and CI remain outstanding.
