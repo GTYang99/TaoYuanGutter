@@ -34,3 +34,21 @@ Baseline: branch `codex/feat/feat-1124`, HEAD `7144f046`. Preserve the unrelated
 - The user did not specify a target field height; use a 40dp visible field box as a compact implementation choice and retain the existing labels, white fill, and rectangular corners.
 - Physical-device appearance and touch/scroll behavior still require device evidence. Prior ADB startup was unavailable in this environment.
 - Backend support for corrected option semantics has no request/response trace and remains NOT VERIFIED.
+
+
+# Repository Analysis — Search sheet height follow-up (Iteration 8)
+
+Baseline: branch `codex/feat/feat-1124`, HEAD `db6dc80a`. Preserve the unrelated `gradle/libs.versions.toml` edit.
+
+## Issue and Current Behavior
+
+- Issue `ISS-1124-07` is a P2 user correction to the post-search sheet behavior. The request is to stop the page from automatically shrinking downward after Search.
+- `GutterSearchBottomSheet` calls `setSheetState(STATE_HALF_EXPANDED)` after `Host.onSearchRequested()` when the host reports an active search. `MapWorkspaceFragment.requestFilterSearch()` assigns `appliedSearchFilters` synchronously before launching its asynchronous scope query, so the host is already active when the callback returns.
+- Result completion uses `renderSearchState()` and does not itself change the sheet state. On fast responses, the explicit transition after submission can appear to happen at completion.
+- `onStart()` separately starts a newly opened active-search sheet at `STATE_HALF_EXPANDED`; the user request does not remove that default.
+
+## Scope and Risk
+
+- Remove the Search-handler transition to half-expanded and its now-unused private helper. Preserve conditions/results collapse, active-result defaults on reopen, drag behavior, and query execution.
+- Extend the existing focused instrumentation test to check that a full-height sheet stays expanded after the host activates the search, and that reopening an active search still starts half-expanded.
+- Main risk is removing the wrong transition and changing the approved reopen behavior. ADB cannot start in the current environment, so runtime UI execution may remain `NOT VERIFIED`; the test can still be compiled. No API, persistence, or data handling changes are involved.

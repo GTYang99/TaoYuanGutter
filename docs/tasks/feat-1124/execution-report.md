@@ -140,3 +140,25 @@ The fix is ready for independent Verification on the new committed revision. Do 
 - Implementation fix commit: `f590154e` (`fix(feat-1124): prevent filter sheet crash`).
 - Branch: `codex/feat/feat-1124`.
 - Post-commit worktree review: only the pre-existing user modification in `gradle/libs.versions.toml` remains unstaged; no feat-1124 source or task changes are uncommitted.
+
+
+## Follow-up Search Sheet Height Fix — 2026-11-25
+
+- Requirement correction: submitting/completing a search preserves the current height of the open sheet. Reopening an active search still starts partially expanded and remains draggable.
+- Root cause: the Search click handler called `setSheetState(STATE_HALF_EXPANDED)` immediately after `onSearchRequested()` when filters became active. The callback marks filters active synchronously before starting the asynchronous query, so a full-height sheet moved down on Search. The separate `onStart()` half-expanded default applies only when opening an already-active sheet and remains unchanged.
+- Fix: removed the Search-handler transition and its now-unused private helper.
+- Regression coverage: `GutterSearchBottomSheetCrashUiTest` now checks that Search followed by completed-result rendering leaves an expanded sheet expanded, and that reopening active search still starts half-expanded.
+
+| Check | Command/source | Result | Evidence and limits |
+|---|---|---|---|
+| JVM tests, Debug APK, instrumentation compilation | `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 25s`; 67 actionable tasks, 33 executed. Existing AGP/Kotlin deprecation warnings remain. |
+| Instrumentation runtime | `GutterSearchBottomSheetCrashUiTest.submittingAndCompletingSearchKeepsExpandedSheetHeight` and `reopeningActiveSearchStartsHalfExpanded` | NOT VERIFIED | `adb devices -l` failed: `could not install *smartsocket* listener: Operation not permitted`; no emulator/device was available. |
+| Diff whitespace check | `git diff --check` | PASS | No whitespace errors in task files. |
+
+Debug APK: `app/build/outputs/apk/debug/app-debug.apk`; variant `debug`; package `com.example.taoyuangutter`. The existing ignored `local.properties` was used without reading or changing its contents. No backend request or network call was made by these checks.
+
+| AC | Evidence | Developer result |
+|---|---|---|
+| AC-008 | The Search-handler half-expanded assignment is removed; `onStart()` still initializes reopened active search as half-expanded; focused instrumentation cases compile. | Build/JVM/instrumentation compilation PASS; runtime interaction NOT VERIFIED because ADB is unavailable. |
+
+The change is ready for independent Verification on the new committed revision. Prior verification evidence for commit `5f544a4c` is not reused. Backend integration and CI remain outstanding.

@@ -1,3 +1,58 @@
+# Plan Review — Iteration 8
+
+Task: feat-1124 / ISS-1124-07
+Reviewer: Plan Critic Agent
+Review Date: 2026-11-25
+**Result: APPROVED**
+
+## Summary
+
+The mini plan isolates the unwanted state change to the Search click handler: remove its post-submit `STATE_HALF_EXPANDED` assignment and the helper used only for that assignment. The explicit `onStart()` behavior remains: reopening an active search starts half-expanded. Conditions/results expansion, loading, and manual dragging stay in scope as preserved behavior.
+
+AC-008 and the physical-device test row cover both requested states: an already-open expanded sheet remains expanded after results complete, and reopening an active search begins half-expanded. The focused instrumentation-test plan also covers Search submission after the host becomes active and reopening the active sheet. ADB/runtime testing is explicitly subject to the existing environment limitation.
+
+## Review Checklist
+
+| Item | Result | Notes |
+|---|---|---|
+| Requirement understood | PASS | Preserve current height while the sheet remains open; retain half-expanded default only when reopening active results. |
+| Acceptance Criteria complete | PASS | AC-008 distinguishes start/completion behavior from reopening behavior. |
+| Repository analysis complete | PASS | Identifies the handler transition and the separate `onStart()` default. |
+| Architecture impact reasonable | PASS | No data/query changes; uses existing BottomSheetBehavior and focused UI test. |
+| Affected files identified | PASS | Search bottom sheet, existing instrumentation test, and task artifacts are listed. |
+| Dependencies identified | PASS | Existing AndroidX/Material bottom sheet and test infrastructure; no new dependency. |
+| Risks evaluated | PASS | Risk of removing/replacing the wrong transition is stated; reopen behavior is protected. |
+| Test Plan complete | PASS | Instrumentation plan checks submitted-search state and active-sheet reopen; device row checks height after completion and reopen. |
+| Regression Plan complete | PASS | Existing result/condition expansion, dragging, and query behavior remain protected. |
+| Open Questions documented | PASS | No product decision remains; device runtime is marked subject to ADB availability. |
+| Implementation steps actionable | PASS | Remove only the handler transition/helper and retain the `onStart()` assignment. |
+| Scope appropriate | PASS | Narrow P2 correction for ISS-1124-07. |
+| Task size appropriate | PASS | One state-transition regression. |
+| Rollback strategy | PASS | Revert the follow-up fix while keeping earlier feat-1124 commits. |
+
+## Findings
+
+### Suggestion — Assert height after result rendering in the instrumentation case
+
+Severity: **Suggestion**
+Category: Test coverage
+Description: The instrumentation plan checks the Search callback and active-sheet reopen, while the physical-device row explicitly waits for search completion. `renderSearchState()` currently does not change sheet state, but an assertion after simulated result rendering would guard that boundary too.
+Recommendation: If practical, have the test host render a completed result state before asserting the original expanded state. This is non-blocking because AC-008 and the device test row already cover completion.
+
+## Blocking Issues
+
+None.
+
+## Decision
+
+**APPROVED** → Implementation.
+
+## State Update
+
+`phase: plan_review`; `status: approved`; `plan_review.result: APPROVED`; `iteration: 8`; `next_action: implementation`.
+
+---
+
 # Plan Review — Iteration 7
 
 Task: feat-1124

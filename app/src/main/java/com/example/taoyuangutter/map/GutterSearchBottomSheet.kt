@@ -85,7 +85,6 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             setConditionsExpanded(false)
             setResultsExpanded(true)
             host.onSearchRequested(draft)
-            if (host.isSearchActive()) setSheetState(BottomSheetBehavior.STATE_HALF_EXPANDED)
         }
         buildConditionFields()
         setConditionsExpanded(!host.isSearchActive())
@@ -240,13 +239,6 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             }
         }
         binding.llConditionFields.addView(touchTarget)
-    }
-
-    private fun setSheetState(state: Int) {
-        val sheet = (dialog as? BottomSheetDialog)
-            ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            ?: return
-        BottomSheetBehavior.from(sheet).state = state
     }
 
     private fun addDateField() {

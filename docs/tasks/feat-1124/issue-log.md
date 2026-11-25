@@ -76,3 +76,17 @@
 - Evidence: User-provided AndroidRuntime trace on 2026-11-25 shows `ClassCastException` in `TextInputLayout.updateInputLayoutMargins()` while `GutterSearchBottomSheet.addTextField()` adds the first input. The call is reached from `buildConditionFields()` during `onViewCreated()`. Production source at the cited line passes a generic `ViewGroup.LayoutParams`.
 - Implementation: Replaced the generic child params with `LinearLayout.LayoutParams` and added a focused instrumentation regression test that opens the sheet. The app and test compile successfully; runtime execution is still unavailable because ADB cannot start.
 - Next action: Verification / run the focused instrumentation test and confirm the filter sheet opens on Android.
+
+
+## ISS-1124-07 — Search submission moves the open sheet downward
+
+- Task: feat-1124
+- Phase: implementation
+- Category: requirement_gap
+- Priority: P2
+- Status: open
+- Impact: Submitting a search from a full-height sheet caused it to move down to the partial height, reducing the visible result area.
+- Expected: Starting/completing a search preserves the current height of the already open sheet; the user controls any drag. Reopening a sheet with active results still starts partially expanded.
+- Evidence: User correction on 2026-11-25; source review found the Search-handler `STATE_HALF_EXPANDED` call after `onSearchRequested()`. `MapWorkspaceFragment.requestFilterSearch()` activates filters synchronously before launching the query.
+- Implementation: Removed the Search-handler state transition and its now-unused helper. Added instrumentation cases for retaining expanded state after a simulated completed search and reopening active results at half height. App/JVM/instrumentation compilation passes; runtime remains unverified because ADB cannot start.
+- Next action: Verification / run the focused instrumentation cases on Android and confirm AC-008.
