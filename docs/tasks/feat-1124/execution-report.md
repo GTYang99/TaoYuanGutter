@@ -136,3 +136,7 @@ The first sandboxed Gradle launch could not create a lock under the existing ext
 | AC-001 | User's stack trace pinpoints the filter-sheet field construction crash; source now uses `LinearLayout.LayoutParams`; focused instrumentation regression test compiles. | Build PASS; runtime recovery NOT VERIFIED without ADB/device access. |
 
 The fix is ready for independent Verification on the new committed revision. Do not reuse the previous revision's verification result. Backend evidence, device interaction, and CI remain outstanding.
+
+- Implementation fix commit: `f590154e` (`fix(feat-1124): prevent filter sheet crash`).
+- Branch: `codex/feat/feat-1124`.
+- Post-commit worktree review: only the pre-existing user modification in `gradle/libs.versions.toml` remains unstaged; no feat-1124 source or task changes are uncommitted.
