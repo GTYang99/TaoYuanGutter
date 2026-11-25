@@ -162,3 +162,8 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk`; variant `debug`; package
 | AC-008 | The Search-handler half-expanded assignment is removed; `onStart()` still initializes reopened active search as half-expanded; focused instrumentation cases compile. | Build/JVM/instrumentation compilation PASS; runtime interaction NOT VERIFIED because ADB is unavailable. |
 
 The change is ready for independent Verification on the new committed revision. Prior verification evidence for commit `5f544a4c` is not reused. Backend integration and CI remain outstanding.
+
+
+- Implementation commit: `6cd47fce` (`fix(feat-1124): keep search sheet height`).
+- Branch: `codex/feat/feat-1124`.
+- Post-commit worktree review: only the pre-existing user change in `gradle/libs.versions.toml` remains unstaged.
