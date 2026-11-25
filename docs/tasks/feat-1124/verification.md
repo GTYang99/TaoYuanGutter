@@ -1,55 +1,54 @@
-# Independent Verification — feat-1124 Rerun (Iteration 8)
+# Independent Verification — feat-1124 Rerun (Iteration 9)
 
 Date: 2026-11-25
 
 ## Revision and Worktree
 
-- Exact revision under test: `5f544a4c23bb584139293837326e7278acfd6d6e` (`docs(feat-1124): record filter crash fix validation`), the requested HEAD of `codex/feat/feat-1124`.
-- Verification worktree: `/Users/a10362/.codex/worktrees/feat1124-verify-5f544a4c/TaoYuanGutter`, detached HEAD.
-- Initial status was clean and HEAD matched the target SHA. The previous verification worktree was not reused.
-- Production source, tests, requirements, and plan were not edited. After checks, `local.properties` was absent and the only intended worktree changes are this report and `state.yaml`.
-- Gradle required the manifest placeholder. A temporary ignored `local.properties` contained only `MAPS_API_KEY=verification-placeholder`, used for build/test compilation only. It was removed by a shell exit trap. No real key was read or copied; the app was not launched and no network request was made.
+- Exact revision under test: `f9bd13d17d6ea98972217ca8f31b28d2ecef4b8e` (`docs(feat-1124): record sheet height fix`), requested HEAD of `codex/feat/feat-1124`.
+- Fresh verification worktree: `/Users/a10362/.codex/worktrees/feat1124-verify-f9bd13d1/TaoYuanGutter`, detached HEAD. Initial status was clean and HEAD matched the target SHA.
+- This report supersedes the Iteration 8 result for current task status. The previous verification worktrees were not reused.
+- No source, test, requirement, or plan files were changed. After validation, the only worktree changes are this report and `state.yaml`.
+- The manifest requires `MAPS_API_KEY`; a temporary ignored `local.properties` contained only `MAPS_API_KEY=verification-placeholder` during compilation and was removed afterward. No real key was read or copied; the app was not launched and no network call was made.
 
-## Crash Fix Review
+## ISS-1124-07 and AC-008 Review
 
-- Reviewed `ISS-1124-06`, `root-cause.md`, `fix-plan.md`, and commit `f590154e`.
-- The reported stack trace identifies `TextInputLayout.updateInputLayoutMargins()` casting the child parameters to `LinearLayout.LayoutParams`. The fix changes the parameters passed by `GutterSearchBottomSheet.addTextField()` from generic `ViewGroup.LayoutParams` to `LinearLayout.LayoutParams`, retaining MATCH_PARENT dimensions.
-- Reviewed the new `GutterSearchBottomSheetCrashUiTest.openingSheetBuildsConditionTextFields`: it launches the host activity, opens the sheet from a minimal Host fragment, waits for idle, and asserts the sheet view was created. The test compiles in this revision. Its runtime result remains unverified because ADB could not start.
+- Reviewed the approved AC-008 wording, issue ISS-1124-07, plan/fix notes, implementation diff in `6cd47fce`, and `GutterSearchBottomSheetCrashUiTest`.
+- In the Search handler, after normalizing/publishing the draft, collapsing conditions, expanding results, and calling `host.onSearchRequested(draft)`, there is no longer a `STATE_HALF_EXPANDED` assignment. The private helper that performed that transition was removed.
+- `onStart()` still configures `STATE_HALF_EXPANDED` when `host().isSearchActive()` is true and `STATE_EXPANDED` otherwise. This retains the requested partial-height default when reopening active results.
+- The two new instrumentation cases assert that an expanded sheet stays expanded after search activation/result rendering, and that reopening active search starts half-expanded. Both compile in this revision. They could not run because ADB failed to start, so AC-008 remains NOT VERIFIED at runtime.
 
 ## Evidence Collected
 
 | Check | Command/source | Result | Evidence and limits |
 |---|---|---|---|
-| Unit tests, Debug APK, Android test compilation | `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 55s`; 67 actionable tasks executed. Includes compilation of the new crash UI test and the full JVM test suite. Existing AGP/Kotlin deprecation warnings remain. |
-| Query and result regression tests | `ScopeSearchFiltersTest`, `ScopeViewportLoaderQueryTest`, `ScopeMapCoordinatorTest`, `GutterSearchResultTest`, viewport/polyline tests | PASS for covered logic | Exact selected query map covers corrected `IS_SILT` and `IS_BROKEN` index-0 keys; filtered loader uses null bounds; coordinator covers response/error/empty/stale paths; result mapper covers 5,000 identifiable rows and drawable/unavailable Inspect states. These tests do not establish server acceptance or on-device rendering/stability. |
-| Crash regression test compilation | `GutterSearchBottomSheetCrashUiTest` via `:app:compileDebugAndroidTestKotlin` | PASS | Test source compiles against the committed revision; it was not run on an emulator/device. |
-| Physical device discovery | `adb devices -l` | NOT VERIFIED | ADB output: `ADB server didn't ACK`; `could not install *smartsocket* listener: Operation not permitted`; `adb: failed to check server version: cannot connect to daemon`. No focused instrumentation runtime or visual check was attempted after this failure. |
-| Backend integration | No redacted request/response trace available | NOT VERIFIED | Corrected option meanings, filter-only server acceptance, and real empty/error/auth responses were not observed against a backend. |
-| CI | GitHub PR search for `codex/feat/feat-1124`; workflow lookup for target SHA | NOT VERIFIED | PR search returned no issues/PRs; workflow lookup returned `workflow_runs: []`. No CI evidence exists for this revision. |
+| JVM tests, Debug APK, Android test compilation | `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 45s`; 67 actionable tasks executed. This includes the new AC-008 instrumentation cases compiling. Existing AGP/Kotlin deprecation warnings remain. |
+| AC-008 implementation/test review | `GutterSearchBottomSheet.kt`, diff `6cd47fce`, `GutterSearchBottomSheetCrashUiTest` | PASS for static/code evidence | Search does not move the sheet to half-expanded; `onStart()` retains the active-search partial default; focused tests encode both expected cases. Runtime behavior was not observed. |
+| Physical device discovery | `adb devices -l` | NOT VERIFIED | ADB output: `ADB server didn't ACK`; `could not install *smartsocket* listener: Operation not permitted`; `adb: failed to check server version: cannot connect to daemon`. Focused instrumentation was not attempted after discovery failed. |
+| Backend integration | No redacted request/response trace | NOT VERIFIED | Corrected filter codes, filter-only request acceptance, and server response paths have no backend evidence. |
+| CI | GitHub PR search for `codex/feat/feat-1124`; workflow lookup for target SHA | NOT VERIFIED | PR search returned no issues/PRs; workflow lookup returned `workflow_runs: []`. |
 
 ## Acceptance Criteria
 
 | AC | Result | Evidence and reason |
 |---|---|---|
-| AC-001 | NOT VERIFIED | Source declares the online filter entry and offline guard; the fix now uses the required LayoutParams type, and the focused open-sheet regression test compiles. The test could not run because ADB failed, so opening the sheet and the visual field/button requirements are not demonstrated on this revision. |
-| AC-002 | PASS | JVM tests verify selected filter serialization, exact `filters[IS_SILT][0]` and `filters[IS_BROKEN][0]` mappings, empty-value omission, date keys, and filter requests without viewport bounds; source preserves bounds for unfiltered scope loading. Backend interpretation remains a separate NOT VERIFIED integration gate. |
-| AC-003 | NOT VERIFIED | JVM tests cover date normalization, one-sided endpoints, Taiwan-to-UTC conversion, and inclusive end day. Date picker interaction, stable visible formatting, and sheet anchoring need device evidence. |
-| AC-004 | PASS | Coordinator/query-loader tests and source review cover filter retention on viewport reload, filtered requests without bounds, stale response handling, and successful synchronized feature/result mapping in API order. This is local evidence; no live server response was available. |
-| AC-005 | NOT VERIFIED | Source/layout and JVM result mapping support the requested status/action content, but centering, 16sp sizing, capsule/button dimensions, and the end-to-end Inspect-return flow require device observation. |
-| AC-006 | NOT VERIFIED | Coordinator tests cover empty, error, and auth-expiry decision paths. Toast/Dialog/login behavior and preservation through actual network responses were not exercised on a device with a backend. |
-| AC-007 | NOT VERIFIED | Source review shows Clear reloads unfiltered scope and draft state is retained, but the clear-failure preservation path has no focused test and the user-visible behavior was not exercised with a device/backend. |
-| AC-008 | NOT VERIFIED | Source groups fields and Clear/Search in the collapsible condition container and switches section icons/state on Search. Auto-collapse, reopen defaults, partial-to-full drag, list scrolling, badge, loading, and duplicate-submit behavior need device interaction. |
-| AC-009 | NOT VERIFIED | Source retains compact square white fields and stable date state; the date serialization/formatter logic has JVM coverage. Actual 40dp field appearance, date selection panel position, and bottom-control visibility need device evidence. |
-| AC-010 | NOT VERIFIED | JVM tests demonstrate retention/order for 5,000 identifiable rows and cover viewport selection/offscreen Inspect logic. Actual memory stability, RecyclerView scrolling, map rendering, and temporary-line lifecycle under a large response remain unverified on device. |
+| AC-001 | NOT VERIFIED | Source declares the online filter entry/offline guard and the filter sheet fix compiles. Opening the sheet and visual field/button dimensions are not demonstrated on a device. |
+| AC-002 | PASS | JVM tests verify query serialization, corrected `filters[IS_SILT][0]`/`filters[IS_BROKEN][0]` mappings, empty omission, date keys, and filtered requests without viewport bounds; source preserves viewport bounds for unfiltered loading. Server interpretation remains a separate unverified integration gate. |
+| AC-003 | NOT VERIFIED | JVM tests cover date normalization, one-sided endpoints, Taiwan-to-UTC conversion, and inclusive end day. Date picker interaction, stable displayed formatting, and sheet anchoring need device evidence. |
+| AC-004 | PASS | Coordinator/query-loader tests and source review cover filter retention on viewport reload, filtered requests without bounds, stale-response handling, and synchronized successful feature/result mapping in API order. No live server response was available. |
+| AC-005 | NOT VERIFIED | Source/layout and result mapping support the requested columns/styles, but centering, 16sp sizing, dimensions, and the end-to-end Inspect-return flow need device observation. |
+| AC-006 | NOT VERIFIED | Coordinator tests cover empty, error, and auth-expiry decision paths. User-visible Toast/Dialog/login behavior was not exercised on a device with a backend. |
+| AC-007 | NOT VERIFIED | Source review shows Clear reloads the unfiltered scope and retains prior state on failure, but clear-failure behavior has no focused test and was not exercised with device/backend access. |
+| AC-008 | NOT VERIFIED | Code review confirms Search no longer sets half-expanded and `onStart()` still makes reopened active results half-expanded. New instrumentation assertions compile, but the focused runtime case could not run because ADB failed. |
+| AC-009 | NOT VERIFIED | Source retains compact square white fields and stable date state; date serialization/formatter has JVM coverage. Actual field appearance, date selection anchoring, and bottom-control visibility need device evidence. |
+| AC-010 | NOT VERIFIED | JVM tests cover retention/order for 5,000 identifiable rows and viewport/offscreen Inspect logic. On-device memory stability, RecyclerView scrolling, map rendering, and temporary-line lifecycle remain unverified. |
 
 ## Regression Review and Classification
 
-- No implementation failure was observed in the committed source review, JVM suite, Debug build, or Android test compilation.
-- The latest fix directly addresses the user-provided crash cause, and the regression test reaches the intended sheet-open boundary when run. Since runtime could not execute, `ISS-1124-06` must remain open pending that device test; this is an environment evidence gap, not a newly observed implementation failure.
-- No changes to source or tests were made during Verification.
-- Blocking category: `environment` (ADB/device unavailable; backend trace unavailable; no PR/workflow run).
-- Route: `infrastructure`, then rerun the focused instrumentation and affected device/backend checks on this same or a newly fixed committed revision. Do not advance to Release while any required evidence is NOT VERIFIED.
+- No implementation failure was observed in the target diff, source review, JVM suite, Debug build, or Android test compilation.
+- The AC-008 implementation diff matches the requested behavior. The only missing evidence for ISS-1124-07 is runtime interaction, unavailable due to the ADB environment failure.
+- Blocking category: `environment`. Preserve the existing ADB/device, backend trace, and CI blockers.
+- Route to `infrastructure`; once device access works, run the focused `GutterSearchBottomSheetCrashUiTest` cases for AC-008 and the remaining planned device/backend checks. Do not advance to Release while required evidence is NOT VERIFIED.
 
 ## Final Result
 
-**NOT VERIFIED** — local JVM tests, Debug APK build, and Android test compilation pass on exact revision `5f544a4c23bb584139293837326e7278acfd6d6e`. Runtime/device, backend integration, and CI evidence remain unavailable.
+**NOT VERIFIED** — JVM tests, Debug build, and Android test compilation pass on exact revision `f9bd13d17d6ea98972217ca8f31b28d2ecef4b8e`. The AC-008 behavior is confirmed by code review and test compilation, but not runtime execution. Device, backend, and CI evidence remain unavailable.
