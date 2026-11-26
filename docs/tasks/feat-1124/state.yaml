@@ -3,7 +3,7 @@ task:
   type: bugfix
 
 phase: infrastructure
-status: infrastructure_in_progress
+status: blocked
 
 knowledge_resolution:
   status: resolved
