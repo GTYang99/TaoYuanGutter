@@ -13,6 +13,12 @@
 4. Add focused regression coverage for deselect-all followed by Confirm, Back and outside dismissal; ordinary row edit rollback; both accordion directions; and opening with an active search.
 5. Run targeted JVM tests, Debug build, Android test compilation, and focused emulator interaction coverage. Record missing device/backend/CI evidence as `NOT VERIFIED`.
 
+## Execution Result
+
+- Implemented all-toggle persistence, paired accordion expansion, and expanded sheet opening.
+- Focused emulator suite: 6/6 PASS, including all-toggle followed by Back and ordinary row edit followed by Cancel.
+- Debug APK build, focused JVM tests, and Android test compilation: PASS.
+
 ## Validation Mapping
 
 | Issue | Required evidence |

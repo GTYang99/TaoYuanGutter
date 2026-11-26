@@ -72,10 +72,14 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         binding.rvResults.adapter = resultAdapter
         binding.btnClose.setOnClickListener { dismissAllowingStateLoss() }
         binding.conditionsHeader.setOnClickListener {
-            setConditionsExpanded(!conditionsExpanded)
+            val expand = !conditionsExpanded
+            setConditionsExpanded(expand)
+            if (expand) setResultsExpanded(false)
         }
         binding.resultsHeader.setOnClickListener {
-            setResultsExpanded(!resultsExpanded)
+            val expand = !resultsExpanded
+            setResultsExpanded(expand)
+            if (expand) setConditionsExpanded(false)
         }
         binding.btnGutterSearchClear.setOnClickListener {
             draft = ScopeSearchFilters.EMPTY
@@ -106,11 +110,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
                 halfExpandedRatio = ACTIVE_RESULTS_HALF_EXPANDED_RATIO
                 isDraggable = true
                 skipCollapsed = false
-                state = if (host()?.isSearchActive() == true) {
-                    BottomSheetBehavior.STATE_HALF_EXPANDED
-                } else {
-                    BottomSheetBehavior.STATE_EXPANDED
-                }
+                state = BottomSheetBehavior.STATE_EXPANDED
             }
         }
     }
@@ -366,6 +366,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         val openingDistricts = host()?.currentDistrictNames().orEmpty()
         var districtRevision = -1L
         var confirmed = false
+        var allToggleUsed = false
         val checked = BooleanArray(options.size) { options[it].code in selected }
         val allSelected = { selected.size == options.size }
         val dialog = MaterialAlertDialogBuilder(requireContext())
@@ -394,6 +395,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         dialogOrNull = dialog
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
+                allToggleUsed = true
                 if (allSelected()) selected.clear() else selected.addAll(options.map { it.code })
                 if (isDistrictSelector) {
                     draft = draft.copy(townCodes = options.map { it.code }.filter { it in selected })
@@ -408,7 +410,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             }
         }
         dialog.setOnDismissListener {
-            if (isDistrictSelector && !confirmed && !dialog.isShowing) {
+            if (isDistrictSelector && !confirmed && !allToggleUsed) {
                 host()?.restoreDistrictNames(openingDistricts, districtRevision)
                 draft = draft.copy(townCodes = GutterSearchOptions.districtCodesForNames(openingDistricts))
                 rebuildChoiceFields()

@@ -37,31 +37,34 @@
 
 - Category: implementation_regression
 - Priority: P2
-- Status: open
+- Status: resolved
 - Phase: debug
 - Impact: District deselect-all may revert after the selector closes, leaving the polygon layer and search filter at all-selected.
 - Evidence: `GutterSearchBottomSheet.showMultiChoiceDialog` marks only positive Confirm as confirmed; `setOnDismissListener` restores the opening selection for any unconfirmed dismissal. The neutral deselect-all action publishes empty selection but does not mark the intentional action as committed.
 - Acceptance criteria: feat-1126 AC-001 and the user's follow-up requiring deselect-all to persist.
-- Next action: implementation_debug.
+- Resolution: Explicit all-toggle events now bypass dismissal rollback; ordinary row edits still restore their opening selection. Emulator tests cover deselect-all + Back and row edit + Cancel.
+- Next action: verification.
 
 ## ISS-1126-005
 
 - Category: implementation_regression
 - Priority: P2
-- Status: open
+- Status: resolved
 - Phase: debug
 - Impact: Condition filters and results can both be expanded, contrary to the requested paired accordion behavior.
 - Evidence: Each header callback toggles only its own section through `setConditionsExpanded` or `setResultsExpanded`.
 - Acceptance criteria: User follow-up requiring mutually exclusive expansion.
-- Next action: implementation_debug.
+- Resolution: Expanding either section collapses its sibling. Emulator test covers both directions.
+- Next action: verification.
 
 ## ISS-1126-006
 
 - Category: implementation_regression
 - Priority: P2
-- Status: open
+- Status: resolved
 - Phase: debug
 - Impact: An active search opens the condition/result sheet half-expanded rather than fully expanded.
 - Evidence: `GutterSearchBottomSheet.onStart()` assigns `STATE_HALF_EXPANDED` when `host().isSearchActive()` is true.
 - Acceptance criteria: User follow-up requiring the search sheet to open fully expanded.
-- Next action: implementation_debug.
+- Resolution: Search sheet now always starts `STATE_EXPANDED`; active-search emulator test passes.
+- Next action: verification.

@@ -8,7 +8,10 @@ import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,6 +22,8 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -77,7 +82,7 @@ class GutterSearchBottomSheetCrashUiTest {
     }
 
     @Test
-    fun reopeningActiveSearchStartsHalfExpanded() {
+    fun reopeningActiveSearchStartsFullyExpanded() {
         MainShellActivity.fragmentFactoryForTests = {
             TestSearchSheetHostFragment().apply { searchActive = true }
         }
@@ -91,9 +96,100 @@ class GutterSearchBottomSheetCrashUiTest {
                 val sheet = findHost(activity).searchSheet()
                 assertNotNull("The active result sheet should be open", sheet)
                 assertEquals(
-                    "Reopening active search should preserve its partial-height default",
-                    BottomSheetBehavior.STATE_HALF_EXPANDED,
+                    "Reopening active search should start fully expanded",
+                    BottomSheetBehavior.STATE_EXPANDED,
                     sheetBehavior(sheet!!).state
+                )
+            }
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
+    fun expandingOneSectionCollapsesTheOther() {
+        MainShellActivity.fragmentFactoryForTests = { TestSearchSheetHostFragment().apply { searchActive = true } }
+        val scenario = ActivityScenario.launch(MainShellActivity::class.java)
+        try {
+            scenario.onActivity { findHost(it).openSearchSheet() }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                val sheet = findHost(activity).searchSheet()!!
+                assertFalse(sheet.requireView().findViewById<View>(R.id.conditionsContent).isShown)
+                assertTrue(sheet.requireView().findViewById<View>(R.id.resultsContent).isShown)
+            }
+            scenario.onActivity { activity ->
+                val sheet = findHost(activity).searchSheet()!!
+                sheet.requireView().findViewById<View>(R.id.conditionsHeader).performClick()
+                assertTrue(sheet.requireView().findViewById<View>(R.id.conditionsContent).isShown)
+                assertFalse(sheet.requireView().findViewById<View>(R.id.resultsContent).isShown)
+            }
+            scenario.onActivity { activity ->
+                val sheet = findHost(activity).searchSheet()!!
+                sheet.requireView().findViewById<View>(R.id.resultsHeader).performClick()
+                assertFalse(sheet.requireView().findViewById<View>(R.id.conditionsContent).isShown)
+                assertTrue(sheet.requireView().findViewById<View>(R.id.resultsContent).isShown)
+            }
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
+    fun deselectAllPersistsWhenDistrictDialogClosesWithBack() {
+        MainShellActivity.fragmentFactoryForTests = { TestSearchSheetHostFragment().apply { selectAllDistricts() } }
+        val scenario = ActivityScenario.launch(MainShellActivity::class.java)
+        try {
+            scenario.onActivity { findHost(it).openSearchSheet() }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                val sheet = findHost(activity).searchSheet()!!
+                val fields = sheet.requireView().findViewById<android.widget.LinearLayout>(R.id.llConditionFields)
+                val districtButton = (0 until fields.childCount)
+                    .map { fields.getChildAt(it) }
+                    .filterIsInstance<com.google.android.material.button.MaterialButton>()
+                    .first { it.contentDescription.toString().startsWith(activity.getString(R.string.gutter_search_district)) }
+                districtButton.performClick()
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            onView(withText(R.string.gutter_search_deselect_all)).inRoot(isDialog()).perform(click())
+            pressBack()
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                assertTrue("Explicit deselect-all should persist after Back", findHost(activity).districtNames.isEmpty())
+            }
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
+    fun ordinaryDistrictEditStillRollsBackWhenDialogIsCanceled() {
+        MainShellActivity.fragmentFactoryForTests = { TestSearchSheetHostFragment().apply { selectAllDistricts() } }
+        val scenario = ActivityScenario.launch(MainShellActivity::class.java)
+        try {
+            scenario.onActivity { activity ->
+                val sheetHost = findHost(activity)
+                sheetHost.openSearchSheet()
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                val sheet = findHost(activity).searchSheet()!!
+                val fields = sheet.requireView().findViewById<android.widget.LinearLayout>(R.id.llConditionFields)
+                val districtButton = (0 until fields.childCount)
+                    .map { fields.getChildAt(it) }
+                    .filterIsInstance<com.google.android.material.button.MaterialButton>()
+                    .first { it.contentDescription.toString().startsWith(activity.getString(R.string.gutter_search_district)) }
+                districtButton.performClick()
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            onView(withText("桃園區")).inRoot(isDialog()).perform(click())
+            onView(withText(R.string.gutter_search_cancel)).inRoot(isDialog()).perform(click())
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                assertEquals(
+                    GutterSearchOptions.districts.mapTo(linkedSetOf()) { it.label },
+                    findHost(activity).districtNames
                 )
             }
         } finally {
@@ -115,6 +211,7 @@ class GutterSearchBottomSheetCrashUiTest {
 
     class TestSearchSheetHostFragment : Fragment(), GutterSearchBottomSheet.Host {
         var searchActive = false
+        var districtNames: Set<String> = emptySet()
 
         override fun onCreateView(
             inflater: LayoutInflater,
@@ -129,16 +226,29 @@ class GutterSearchBottomSheetCrashUiTest {
         fun searchSheet(): GutterSearchBottomSheet? =
             childFragmentManager.findFragmentByTag(SEARCH_SHEET_TAG) as? GutterSearchBottomSheet
 
-        override fun currentDraftFilters() = ScopeSearchFilters(spiNum = "TEST-1124")
         override fun currentSearchResults() = emptyList<GutterSearchResult>()
         override fun isSearchActive() = searchActive
         override fun isSearchLoading() = false
         override fun onDraftFiltersChanged(filters: ScopeSearchFilters) = Unit
+        override fun currentDraftFilters(): ScopeSearchFilters = ScopeSearchFilters(
+            spiNum = "TEST-1124",
+            townCodes = GutterSearchOptions.districtCodesForNames(districtNames)
+        )
+        override fun currentDistrictNames() = districtNames
+        override fun onDistrictNamesChanged(names: Set<String>): Long {
+            districtNames = names
+            return 1L
+        }
+        override fun restoreDistrictNames(names: Set<String>, expectedRevision: Long) { districtNames = names }
         override fun onSearchRequested(filters: ScopeSearchFilters) {
             searchActive = filters.hasAnyFilters()
         }
         override fun onClearRequested() = Unit
         override fun onResultInspectRequested(spiNum: String) = Unit
+
+        fun selectAllDistricts() {
+            districtNames = GutterSearchOptions.districts.mapTo(linkedSetOf()) { it.label }
+        }
     }
 
     private companion object {

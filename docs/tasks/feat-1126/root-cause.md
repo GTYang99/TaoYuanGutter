@@ -34,5 +34,5 @@
 
 ## Root-Cause Status
 
-- All three behaviors have a source-level cause identified.
-- Runtime reproduction and post-fix verification remain pending.
+- All three behaviors have a source-level cause identified; the deselect-all rollback was reproduced and corrected by Android UI regression coverage.
+- Post-fix focused emulator verification passes 6/6. The related issues are resolved in the implementation and await independent Verification.
