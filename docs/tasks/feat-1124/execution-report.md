@@ -183,3 +183,4 @@ The change is ready for independent Verification on the new committed revision. 
 The first attempt without a temporary debug placeholder stopped at manifest processing because this worktree has no `MAPS_API_KEY`. A temporary, non-secret `debug.properties` placeholder enabled compilation and was removed after the command. The attached physical Xperia is asleep, so runtime evidence is from the isolated AVD only. Backend evidence, complete device UI acceptance, and CI remain NOT VERIFIED.
 
 - Implementation result: public test-host fixture and focused instrumentation suite ready for Independent Verification on the committed revision.
+- Implementation commit: `48b42526836e1c9d51577dbaea59f499f87144f3` (`fix(feat-1124): expose search sheet test host`) on `codex/feat/feat-1124`.

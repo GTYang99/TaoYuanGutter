@@ -2,8 +2,8 @@ task:
   id: feat-1124
   type: bugfix
 
-phase: verification
-status: verification_failed
+phase: implementation
+status: implementation_complete
 
 knowledge_resolution:
   status: resolved
@@ -18,23 +18,23 @@ plan_review:
 
 implementation:
   status: completed
-  mode: follow_up_behavior_fix
+  mode: debug_fix
 
 validation:
   status: completed
   build: passed
   unit_tests: passed
   instrumentation_compile: passed
-  instrumentation_runtime: not_verified
+  instrumentation_runtime: passed
 
 git:
   branch: codex/feat/feat-1124
-  commit: bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997
+  commit: 48b42526836e1c9d51577dbaea59f499f87144f3
   status: committed
 
 verification:
-  result: fail
-  category: implementation
+  result: pending
+  category: null
   failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
     - AC-001
@@ -54,11 +54,10 @@ release:
   status: pending
 
 blocking:
-  - Focused instrumentation aborts before opening the search sheet because of test-fixture issue ISS-1124-08; Debug is required before rerunning AC-001/AC-008 cases.
   - Backend request/response evidence for corrected filter codes and filter-only requests is unavailable.
   - No pull request, workflow run, or commit status exists for the target revision, so CI evidence is unavailable.
 debug:
   status: completed
-  issue_id: ISS-1124-06
+  issue_id: ISS-1124-08
   root_cause: identified
-next_action: debug
+next_action: verification
