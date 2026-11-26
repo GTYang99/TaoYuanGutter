@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: implementation
-status: implementation_complete
+phase: debug
+status: debug_complete
 
 knowledge_resolution:
   status: resolved
@@ -25,6 +25,14 @@ validation:
   debug_build: passed
   android_test_compile: passed
 
+debug:
+  status: completed
+  root_cause: identified
+  issues:
+    - ISS-1126-004
+    - ISS-1126-005
+    - ISS-1126-006
+
 git:
   branch: codex/feat/feat-1126
   commit: 3a322af141c8a2fc2564875f1cd553efcd6dd03c
@@ -43,4 +51,4 @@ release:
   status: pending
 
 blocking: []
-next_action: verification
+next_action: implementation_debug

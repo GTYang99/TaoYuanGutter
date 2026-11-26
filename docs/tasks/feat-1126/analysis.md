@@ -1,5 +1,19 @@
 # Repository Analysis
 
+## Follow-up Regression Analysis — 2026-11-26
+
+The user reported three UI defects after feat-1126 implementation:
+
+1. The administrative-district control can select all but does not reliably persist deselect-all.
+2. Conditions and results must behave as paired accordion sections.
+3. Opening the map search sheet must show the sheet fully expanded, regardless of whether search results are active.
+
+Source review mapped these to the three implementation issues in `issue-log.md` and the evidence in `root-cause.md`. Deselect-all is published immediately, but the dialog's unconfirmed-dismissal handler restores the opening selection. Section toggles are independent. The sheet explicitly selects half-expanded state for an active search.
+
+The first item overrides the earlier planning assumption that every unconfirmed dismissal rolls back district changes: the user now expects the explicit deselect-all command to persist. The revised behavior should distinguish this explicit all-toggle from ordinary unconfirmed row edits, preserving the latter's rollback behavior. This is a user-approved behavioral correction; no API or persistence contract changes are needed.
+
+Affected source: `GutterSearchBottomSheet.kt`; focused UI tests should cover all-toggle dismissal, mutual exclusion in both directions, and initial expanded sheet state with an active search. No code was changed during this diagnostic phase. Runtime reproduction is still unverified; the root causes above are supported by source paths.
+
 ## Current Behavior
 
 - feat-1124 uses GutterSearchBottomSheet and ScopeSearchFilters.townCodes for search; MapWorkspaceFragment holds draft and applied filters. An empty town-code list means no district constraint, and Clear reloads the visible unfiltered viewport.

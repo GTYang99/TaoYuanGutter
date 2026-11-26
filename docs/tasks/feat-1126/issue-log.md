@@ -32,3 +32,36 @@
 - Evidence: `GutterSearchBottomSheet.publishDraft` sends all `ScopeSearchFilters` fields and `LayersBottomSheet` holds a local argument snapshot; plan step 7 only covers older applied-search results. See plan-review.md Finding 2.
 - Resolution: analysis.md and plan.md now define MapOverlayController district state as canonical, a district-only callback, sanitized generic drafts, host-first sheet rebinds, and stale-callback/recreation tests. Confirmed by Critic Review Iteration 2; closed.
 - Next action: plan_review.
+
+## ISS-1126-004
+
+- Category: implementation_regression
+- Priority: P2
+- Status: open
+- Phase: debug
+- Impact: District deselect-all may revert after the selector closes, leaving the polygon layer and search filter at all-selected.
+- Evidence: `GutterSearchBottomSheet.showMultiChoiceDialog` marks only positive Confirm as confirmed; `setOnDismissListener` restores the opening selection for any unconfirmed dismissal. The neutral deselect-all action publishes empty selection but does not mark the intentional action as committed.
+- Acceptance criteria: feat-1126 AC-001 and the user's follow-up requiring deselect-all to persist.
+- Next action: implementation_debug.
+
+## ISS-1126-005
+
+- Category: implementation_regression
+- Priority: P2
+- Status: open
+- Phase: debug
+- Impact: Condition filters and results can both be expanded, contrary to the requested paired accordion behavior.
+- Evidence: Each header callback toggles only its own section through `setConditionsExpanded` or `setResultsExpanded`.
+- Acceptance criteria: User follow-up requiring mutually exclusive expansion.
+- Next action: implementation_debug.
+
+## ISS-1126-006
+
+- Category: implementation_regression
+- Priority: P2
+- Status: open
+- Phase: debug
+- Impact: An active search opens the condition/result sheet half-expanded rather than fully expanded.
+- Evidence: `GutterSearchBottomSheet.onStart()` assigns `STATE_HALF_EXPANDED` when `host().isSearchActive()` is true.
+- Acceptance criteria: User follow-up requiring the search sheet to open fully expanded.
+- Next action: implementation_debug.
