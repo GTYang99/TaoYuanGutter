@@ -3,7 +3,8 @@
 ## Revision
 
 - Branch: `codex/feat/feat-1126`.
-- Fixes are based on the feat-1126 integrated implementation plus its task analysis artifacts.
+- Latest checked-state fix: `2b1adde2b46282c76ab402c9558d896c34dfc2ab`.
+- Earlier accordion and sheet-height fixes remain in `d4db5c1e4b854633e252acc2505601a84c44d227`.
 
 ## Changes
 
@@ -20,7 +21,7 @@
 | Focused JVM tests: `GutterSearchOptionsTest`, `ScopeSearchFiltersTest` | PASS |
 | `:app:assembleDebug` | PASS |
 | `:app:compileDebugAndroidTestKotlin` | PASS |
-| `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest` | PASS, 6/6 on Android 16 `Medium_Phone(AVD)` |
+| `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest` | PASS, 6/6 on Android 16 `Medium_Phone(AVD)`, including an immediate checked-count assertion |
 | `git diff --check` | PASS |
 | Remote CI | NOT VERIFIED; no hosted run was started for this local revision |
 

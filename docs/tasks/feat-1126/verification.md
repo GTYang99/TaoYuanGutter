@@ -8,6 +8,12 @@
 - Emulator: `emulator-5554`, Medium_Phone(AVD), Android 16 / API 36.
 - Package: `com.example.taoyuangutter`; build variant: Debug.
 
+### Follow-up Revision
+
+- Deselect-all checked-row fix: `2b1adde2b46282c76ab402c9558d896c34dfc2ab`.
+- On Android 16 emulator, the targeted deselect-all case passed after asserting both the canonical host selection was empty and the open dialog's checked count was zero immediately after the toggle. The full six-case `GutterSearchBottomSheetCrashUiTest` class also passed on this revision.
+- Targeted JVM tests and Debug build outputs are unchanged by this follow-up; Kotlin production and Android test sources compiled during the connected instrumentation invocation.
+
 ## Result
 
 **NOT VERIFIED for the complete feat-1126 task.** The three follow-up UI fixes pass focused emulator checks, but the complete task acceptance criteria, combined cross-sheet/API flows, and hosted CI were not reverified on this revision.

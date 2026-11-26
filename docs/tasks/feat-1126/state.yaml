@@ -36,7 +36,7 @@ debug:
 
 git:
   branch: codex/feat/feat-1126
-  commit: d4db5c1e4b854633e252acc2505601a84c44d227
+  commit: 2b1adde2b46282c76ab402c9558d896c34dfc2ab
   status: committed
 
 verification:
