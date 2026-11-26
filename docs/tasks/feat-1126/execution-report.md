@@ -34,5 +34,5 @@ Command:
 
 - Package: `com.example.taoyuangutter`.
 - Build variant: Debug; artifact: `app/build/outputs/apk/debug/app-debug.apk`.
-- Commit: `aa9f9e6b` on `codex/feat/feat-1126`.
+- Commit: `3a322af141c8a2fc2564875f1cd553efcd6dd03c` on `codex/feat/feat-1126`.
 - Independent Verification must cover AC-001–AC-008 on the committed combined revision. In particular, verify live district synchronization, dismissal rollback, Clear failure state, zero-selection query behavior, and recreation/restart behavior.

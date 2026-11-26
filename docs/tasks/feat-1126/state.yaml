@@ -27,7 +27,7 @@ validation:
 
 git:
   branch: codex/feat/feat-1126
-  commit: aa9f9e6b
+  commit: 3a322af141c8a2fc2564875f1cd553efcd6dd03c
   status: committed
 
 verification:
