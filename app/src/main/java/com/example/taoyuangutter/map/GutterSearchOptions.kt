@@ -37,6 +37,12 @@ object GutterSearchOptions {
         GutterSearchOption("3213", "復興區")
     )
 
+    fun districtCodesForNames(names: Set<String>): List<String> =
+        districts.filter { it.label in names }.map { it.code }
+
+    fun districtNamesForCodes(codes: Collection<String>): Set<String> =
+        districts.filter { it.code in codes }.mapTo(linkedSetOf()) { it.label }
+
     val urbanPlanningAreas = listOf(
         GutterSearchOption("AI", "八德(八德地區)都市計畫"),
         GutterSearchOption("AJ", "八德(大湳地區)都市計畫"),

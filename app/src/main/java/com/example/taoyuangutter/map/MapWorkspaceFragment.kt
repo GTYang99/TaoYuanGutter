@@ -107,6 +107,7 @@ class MapWorkspaceFragment : Fragment(),
     private var filterSearchSessionToken: String? = null
     private var hasInitializedFilterSearchSession = false
     private var filterSheet: GutterSearchBottomSheet? = null
+    private var districtSelectionRevision: Long = 0L
     private data class PendingFilterRequest(
         val previousAppliedFilters: ScopeSearchFilters,
         val previousDraftFilters: ScopeSearchFilters,
@@ -309,6 +310,7 @@ class MapWorkspaceFragment : Fragment(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        mainViewModel.overlayState = mainViewModel.loadOverlayState(requireContext())
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireContext())
 
         locationPermissionLauncher = registerForActivityResult(
@@ -719,7 +721,8 @@ class MapWorkspaceFragment : Fragment(),
                 showPossible = state.showPossible,
                 showRegion = state.showRegion,
                 showNoDitchPoints = state.showNoDitchPoints,
-                showDeletedArea = state.showDeletedArea
+                showDeletedArea = state.showDeletedArea,
+                selectedDistricts = state.selectedDistricts
             ).show(childFragmentManager, "LayersBottomSheet")
         }
         binding.btnMyLocation.setOnClickListener {
@@ -744,7 +747,43 @@ class MapWorkspaceFragment : Fragment(),
 
     override fun currentDraftFilters(): ScopeSearchFilters {
         ensureFilterSearchSession()
-        return draftSearchFilters
+        return draftSearchFilters.copy(townCodes = selectedDistrictCodes())
+    }
+
+    private fun selectedDistrictNames(): Set<String> = mapOverlayController.currentState().selectedDistricts
+
+    private fun selectedDistrictCodes(): List<String> = GutterSearchOptions.districtCodesForNames(selectedDistrictNames())
+
+    override fun currentDistrictNames(): Set<String> = selectedDistrictNames()
+
+    override fun onDistrictNamesChanged(names: Set<String>): Long {
+        val validNames = GutterSearchOptions.districtNamesForCodes(
+            GutterSearchOptions.districtCodesForNames(names)
+        )
+        if (validNames != selectedDistrictNames()) {
+            val state = mapOverlayController.currentState()
+            districtSelectionRevision++
+            mapOverlayController.updateOverlayToggles(
+                state.showPlan, state.showWaterOld, state.showPossible, state.showRegion,
+                state.showNoDitchPoints, state.showDeletedArea, validNames
+            )
+            mainViewModel.overlayState = mapOverlayController.currentState()
+            mainViewModel.saveOverlayState(requireContext(), mapOverlayController.currentState())
+            draftSearchFilters = draftSearchFilters.copy(townCodes = selectedDistrictCodes())
+            filterSheet?.renderDraftFilters(draftSearchFilters)
+            (childFragmentManager.findFragmentByTag("LayersBottomSheet") as? LayersBottomSheet)
+                ?.renderDistrictSelection(validNames)
+        }
+        return districtSelectionRevision
+    }
+
+    override fun restoreDistrictNames(names: Set<String>, expectedRevision: Long) {
+        if (expectedRevision >= 0L && districtSelectionRevision == expectedRevision) onDistrictNamesChanged(names)
+    }
+
+    override fun onLayerDistrictNamesChanged(names: Set<String>): Boolean {
+        onDistrictNamesChanged(names)
+        return true
     }
 
     override fun currentSearchResults(): List<GutterSearchResult> = searchResults
@@ -754,14 +793,16 @@ class MapWorkspaceFragment : Fragment(),
     override fun isSearchLoading(): Boolean = isFilterSearchLoading
 
     override fun onDraftFiltersChanged(filters: ScopeSearchFilters) {
-        draftSearchFilters = filters.normalized()
+        draftSearchFilters = filters.copy(townCodes = selectedDistrictCodes()).normalized()
     }
 
     override fun onSearchRequested(filters: ScopeSearchFilters) {
-        requestFilterSearch(filters.normalized(), isClear = false)
+        requestFilterSearch(filters.copy(townCodes = selectedDistrictCodes()).normalized(), isClear = false)
     }
 
     override fun onClearRequested() {
+        onDistrictNamesChanged(GutterSearchOptions.districts.mapTo(linkedSetOf()) { it.label })
+        draftSearchFilters = ScopeSearchFilters.EMPTY
         requestFilterSearch(ScopeSearchFilters.EMPTY, isClear = true)
     }
 
@@ -920,6 +961,7 @@ class MapWorkspaceFragment : Fragment(),
     override fun onLayerSelected(layer: String) {
         mapOverlayController.setBaseLayer(layer)
         mainViewModel.overlayState = mapOverlayController.currentState()
+        mainViewModel.saveOverlayState(requireContext(), mapOverlayController.currentState())
     }
 
     override fun onOverlayTogglesChanged(
@@ -928,7 +970,8 @@ class MapWorkspaceFragment : Fragment(),
         showPossible: Boolean,
         showRegion: Boolean,
         showNoDitchPoints: Boolean,
-        showDeletedArea: Boolean
+        showDeletedArea: Boolean,
+        selectedDistricts: Set<String>
     ) {
         mapOverlayController.updateOverlayToggles(
             showPlan = showPlan,
@@ -936,13 +979,15 @@ class MapWorkspaceFragment : Fragment(),
             showPossible = showPossible,
             showRegion = showRegion,
             showNoDitchPoints = showNoDitchPoints,
-            showDeletedArea = showDeletedArea
+            showDeletedArea = showDeletedArea,
+            selectedDistricts = selectedDistricts
         )
         scopeGutterPolylineController.setVisible(showPlan)
         if (showNoDitchPoints) {
             loadNoDitchPointsForVisibleArea()
         }
         mainViewModel.overlayState = mapOverlayController.currentState()
+        mainViewModel.saveOverlayState(requireContext(), mapOverlayController.currentState())
     }
 
     override fun startLocationPick(sheet: AddGutterBottomSheet, waypointIndex: Int) {

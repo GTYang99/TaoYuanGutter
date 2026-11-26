@@ -37,6 +37,9 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         fun isSearchActive(): Boolean
         fun isSearchLoading(): Boolean
         fun onDraftFiltersChanged(filters: ScopeSearchFilters)
+        fun currentDistrictNames(): Set<String> = GutterSearchOptions.districtNamesForCodes(currentDraftFilters().townCodes)
+        fun onDistrictNamesChanged(names: Set<String>): Long = 0L
+        fun restoreDistrictNames(names: Set<String>, expectedRevision: Long) = Unit
         fun onSearchRequested(filters: ScopeSearchFilters)
         fun onClearRequested()
         fun onResultInspectRequested(spiNum: String)
@@ -139,7 +142,9 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
 
     fun renderDraftFilters(filters: ScopeSearchFilters) {
         if (_binding == null) return
-        draft = filters.normalized()
+        draft = filters.copy(
+            townCodes = GutterSearchOptions.districtCodesForNames(host()?.currentDistrictNames().orEmpty())
+        ).normalized()
         buildConditionFields()
     }
 
@@ -357,18 +362,27 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         onSelected: (List<String>) -> Unit
     ) {
         val selected = selectedCodes.toMutableSet()
+        val isDistrictSelector = options === GutterSearchOptions.districts
+        val openingDistricts = host()?.currentDistrictNames().orEmpty()
+        var districtRevision = -1L
+        var confirmed = false
         val checked = BooleanArray(options.size) { options[it].code in selected }
         val allSelected = { selected.size == options.size }
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(label)
             .setMultiChoiceItems(options.map { it.label }.toTypedArray(), checked) { _, which, isChecked ->
                 if (isChecked) selected += options[which].code else selected -= options[which].code
+                if (isDistrictSelector) {
+                    draft = draft.copy(townCodes = options.map { it.code }.filter { it in selected })
+                    districtRevision = host()?.onDistrictNamesChanged(GutterSearchOptions.districtNamesForCodes(selected)) ?: districtRevision
+                }
                 val alert = dialogOrNull
                 alert?.getButton(DialogInterface.BUTTON_NEUTRAL)?.text = getString(
                     if (allSelected()) R.string.gutter_search_deselect_all else R.string.gutter_search_all
                 )
             }
             .setPositiveButton(R.string.gutter_search_confirm) { _, _ ->
+                confirmed = true
                 onSelected(options.map { it.code }.filter { it in selected })
             }
             .setNegativeButton(R.string.gutter_search_cancel, null)
@@ -381,12 +395,26 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
                 if (allSelected()) selected.clear() else selected.addAll(options.map { it.code })
+                if (isDistrictSelector) {
+                    draft = draft.copy(townCodes = options.map { it.code }.filter { it in selected })
+                    districtRevision = host()?.onDistrictNamesChanged(GutterSearchOptions.districtNamesForCodes(selected)) ?: districtRevision
+                }
                 options.indices.forEach { index ->
                     dialog.listView.setItemChecked(index, options[index].code in selected)
                 }
                 dialog.getButton(DialogInterface.BUTTON_NEUTRAL).text = getString(
                     if (allSelected()) R.string.gutter_search_deselect_all else R.string.gutter_search_all
                 )
+            }
+        }
+        dialog.setOnDismissListener {
+            if (isDistrictSelector && !confirmed && !dialog.isShowing) {
+                host()?.restoreDistrictNames(openingDistricts, districtRevision)
+                draft = draft.copy(townCodes = GutterSearchOptions.districtCodesForNames(openingDistricts))
+                rebuildChoiceFields()
+            } else if (isDistrictSelector) {
+                draft = draft.copy(townCodes = GutterSearchOptions.districtCodesForNames(host()?.currentDistrictNames().orEmpty()))
+                rebuildChoiceFields()
             }
         }
         dialog.show()

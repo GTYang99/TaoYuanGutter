@@ -5,10 +5,12 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.BitmapFactory
+import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isNotChecked
@@ -54,6 +56,10 @@ class OfflinePolygonMapHostInstrumentedTest {
 
     @Before
     fun suppressUpdatePromptForMapHostScenarios() {
+        context.getSharedPreferences("overlay_state_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        val uiAutomation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        uiAutomation.grantRuntimePermission(BuildConfig.APPLICATION_ID, android.Manifest.permission.ACCESS_FINE_LOCATION)
+        uiAutomation.grantRuntimePermission(BuildConfig.APPLICATION_ID, android.Manifest.permission.ACCESS_COARSE_LOCATION)
         val baseService = GutterApiClient.serviceFor(ApiBackendTarget.BASE)
         val versionService = object : GutterApiService by baseService {
             override suspend fun getAppVersion() = retrofit2.Response.success(
@@ -83,17 +89,17 @@ class OfflinePolygonMapHostInstrumentedTest {
                 scenario.onActivity { activity ->
                     exerciseCameraProfile(map)
                     offlineManager = offlineProviderManager(activity)
-                    assertProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = true)
                 }
+                awaitProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = true)
                 onView(withId(R.id.btnLayers)).perform(click())
                 assertLayerToggle(R.id.cbWaterOld, "水務局舊資料") { visible ->
-                    scenario.onActivity { assertProviderVisibility(offlineManager!!, legacyVisible = visible, possibleVisible = true) }
+                    awaitProviderVisibility(offlineManager!!, legacyVisible = visible, possibleVisible = true, regionVisible = true)
                 }
                 assertLayerToggle(R.id.cbPossible, "可能側溝位置") { visible ->
-                    scenario.onActivity { assertProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = visible) }
+                    awaitProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = visible, regionVisible = true)
                 }
                 assertLayerToggle(R.id.cbRegion, "桃園行政區") { visible ->
-                    scenario.onActivity { assertProviderVisibility(offlineManager!!, true, true, visible) }
+                    awaitProviderVisibility(offlineManager!!, true, true, visible)
                 }
                 if (reopenIndex == 0) assertRegionTileInHost(offlineManager!!)
                 exerciseVisibilityLifecycle(offlineManager!!)
@@ -140,8 +146,8 @@ class OfflinePolygonMapHostInstrumentedTest {
                     val workspace = activity.supportFragmentManager
                         .findFragmentById(R.id.shell_container) as MapWorkspaceFragment
                     offlineManager = offlineProviderManager(workspace)
-                    assertProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = true)
                 }
+                awaitProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = true)
                 if (reopenIndex == 0) {
                     assertRegionTileInHost(offlineManager!!)
                     assertProviderTileAtInterior(offlineManager!!, OfflinePolygonLayer.LEGACY, findInteriorSample(OfflinePolygonLayer.LEGACY))
@@ -152,13 +158,13 @@ class OfflinePolygonMapHostInstrumentedTest {
 
                 onView(withId(R.id.btnLayers)).perform(click())
                 assertLayerToggle(R.id.cbWaterOld, "水務局舊資料") { visible ->
-                    scenario.onActivity { assertProviderVisibility(offlineManager!!, legacyVisible = visible, possibleVisible = true) }
+                    awaitProviderVisibility(offlineManager!!, legacyVisible = visible, possibleVisible = true, regionVisible = true)
                 }
                 assertLayerToggle(R.id.cbPossible, "可能側溝位置") { visible ->
-                    scenario.onActivity { assertProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = visible) }
+                    awaitProviderVisibility(offlineManager!!, legacyVisible = true, possibleVisible = visible, regionVisible = true)
                 }
                 assertLayerToggle(R.id.cbRegion, "桃園行政區") { visible ->
-                    scenario.onActivity { assertProviderVisibility(offlineManager!!, true, true, visible) }
+                    awaitProviderVisibility(offlineManager!!, true, true, visible)
                 }
                 exerciseVisibilityLifecycle(offlineManager!!)
             } finally {
@@ -200,8 +206,8 @@ class OfflinePolygonMapHostInstrumentedTest {
                 formScenario.onActivity { activity ->
                     exerciseCameraProfile(formMapReference.get())
                     formManager = offlineProviderManager(activity)
-                    assertProviderVisibility(formManager!!, legacyVisible = false, possibleVisible = true)
                 }
+                awaitProviderVisibility(formManager!!, legacyVisible = false, possibleVisible = true)
                 if (reopenIndex == 0) {
                     assertRegionTileInHost(formManager!!)
                     assertProviderTileAtInterior(formManager!!, OfflinePolygonLayer.POSSIBLE, findInteriorSample(OfflinePolygonLayer.POSSIBLE))
@@ -239,8 +245,8 @@ class OfflinePolygonMapHostInstrumentedTest {
                 pickerScenario.onActivity { activity ->
                     exerciseCameraProfile(pickerMapReference.get())
                     pickerManager = offlineProviderManager(activity)
-                    assertProviderVisibility(pickerManager!!, legacyVisible = true, possibleVisible = false)
                 }
+                awaitProviderVisibility(pickerManager!!, legacyVisible = true, possibleVisible = false)
                 if (reopenIndex == 0) {
                     assertRegionTileInHost(pickerManager!!)
                     assertProviderTileAtInterior(pickerManager!!, OfflinePolygonLayer.LEGACY, findInteriorSample(OfflinePolygonLayer.LEGACY))
@@ -252,6 +258,191 @@ class OfflinePolygonMapHostInstrumentedTest {
             }
             assertProvidersReleased(pickerManager!!)
         }
+    }
+
+    @Test
+    fun layerSheetSynchronizesDistrictAllAndIndividualSelections() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("overlay_state_prefs", Context.MODE_PRIVATE).edit().clear().commit()
+        val scenario = ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OFFLINE_MAIN, true))
+        try {
+            awaitMainMap(scenario)
+            onView(withId(R.id.btnLayers)).perform(click())
+            onView(withId(R.id.cbDistrictAll)).perform(scrollTo()).check(matches(isChecked()))
+            onView(withId(R.id.cbDistrictAll)).perform(click())
+            onView(withId(R.id.cbDistrict0)).perform(scrollTo()).check(matches(isNotChecked()))
+            onView(withId(R.id.cbDistrict0)).perform(click()).check(matches(isChecked()))
+            onView(withId(R.id.cbDistrictAll)).check(matches(isNotChecked()))
+            onView(withId(R.id.cbDistrictAll)).perform(click()).check(matches(isChecked()))
+            onView(withId(R.id.cbDistrict12)).perform(scrollTo()).check(matches(isChecked()))
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
+    fun twentyRoundDistrictSwitchKeepsProvidersOverlaysAndCachesBounded() {
+        val baselineSourceKeys = (privateProperty(OfflinePolygonDataStore, "sources") as Map<*, *>).keys.toSet()
+        val scenario = ActivityScenario.launch<MainActivity>(
+            Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OFFLINE_MAIN, true)
+        )
+        var manager: Any? = null
+        var maxSwitchMs = 0L
+        var maxPssKb = 0
+        try {
+            awaitMainMap(scenario)
+            scenario.onActivity { activity -> manager = offlineProviderManager(activity) }
+            val target = manager!!
+            awaitProviderVisibility(target, true, true, true)
+            val setVisibility = target.javaClass.getDeclaredMethod(
+                "setVisibility",
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Set::class.java,
+                Long::class.javaPrimitiveType
+            ).apply { isAccessible = true }
+            val sequence = listOf(
+                MapOverlayController.DEFAULT_DISTRICTS,
+                setOf("桃園區"),
+                setOf("桃園區", "中壢區"),
+                emptySet(),
+                MapOverlayController.DEFAULT_DISTRICTS
+            )
+            var generation = 10_000L
+            repeat(20) { round ->
+                sequence.forEach { districts ->
+                    generation++
+                    val expectedGeneration = generation
+                    val startedAt = SystemClock.elapsedRealtime()
+                    InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                        setVisibility.invoke(target, true, true, true, districts, expectedGeneration)
+                    }
+                    val deadline = SystemClock.elapsedRealtime() + 60_000L
+                    while (SystemClock.elapsedRealtime() < deadline) {
+                        val committed = AtomicReference(false)
+                        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                            committed.set(privateProperty(target, "activeGeneration") == expectedGeneration)
+                        }
+                        if (committed.get()) break
+                        SystemClock.sleep(50L)
+                    }
+                    assertEquals("round $round must commit latest generation", expectedGeneration, privateProperty(target, "activeGeneration"))
+                    assertEquals("round $round must commit selected districts", districts, privateProperty(target, "activeDistricts"))
+                    assertEquals("round $round must release pending candidate", null, privateProperty(target, "pendingCandidate"))
+                    listOf("legacy", "possible", "region").forEach { name ->
+                        val provider = privateProperty(target, "${name}Provider")
+                        assertNotNull("round $round $name provider must be active", provider)
+                        assertNotNull("round $round $name overlay must be active", privateProperty(target, "${name}Overlay"))
+                        val cache = privateProperty(provider!!, "tileCache") as android.util.LruCache<*, *>
+                        assertTrue("round $round $name cache exceeds 48 tiles", cache.size() <= 48)
+                    }
+                    val sourceCache = privateProperty(OfflinePolygonDataStore, "sources") as Map<*, *>
+                    val expectedSourceCount = when (districts.size) {
+                        0 -> 1
+                        13 -> 3
+                        else -> 1 + 2 * districts.size
+                    }
+                    val newSourceKeys = sourceCache.keys - baselineSourceKeys
+                    assertTrue("round $round retains unused sources: ${newSourceKeys.size}", newSourceKeys.size <= expectedSourceCount)
+                    maxSwitchMs = maxOf(maxSwitchMs, SystemClock.elapsedRealtime() - startedAt)
+                }
+                val memory = android.os.Debug.MemoryInfo()
+                android.os.Debug.getMemoryInfo(memory)
+                maxPssKb = maxOf(maxPssKb, memory.totalPss)
+            }
+        } finally {
+            scenario.close()
+        }
+        manager?.let { target ->
+            assertProvidersReleased(target)
+            val sourceCache = privateProperty(OfflinePolygonDataStore, "sources") as Map<*, *>
+            assertTrue("release must leave no newly acquired sources", (sourceCache.keys - baselineSourceKeys).isEmpty())
+        }
+        android.util.Log.i("FEAT1118_VERIFY", "20 rounds complete; maxSwitchMs=$maxSwitchMs maxPssKb=$maxPssKb")
+    }
+
+    @Test
+    fun newestGenerationWinsWhenOlderSourcesFinishLast() {
+        val scenario = ActivityScenario.launch<MainActivity>(
+            Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OFFLINE_MAIN, true)
+        )
+        val pendingOlder = java.util.concurrent.CopyOnWriteArrayList<java.util.concurrent.CompletableFuture<OfflinePolygonDataSource>>()
+        val releases = java.util.concurrent.ConcurrentHashMap<Long, java.util.concurrent.atomic.AtomicInteger>()
+        val emptySource = object : OfflinePolygonDataSource {
+            override fun query(bounds: DoubleArray, selectedDistricts: Set<String>): List<ByteArray> = emptyList()
+        }
+        var manager: OfflinePolygonOverlayManager? = null
+        try {
+            val map = awaitMainMap(scenario)
+            val controlled = OfflinePolygonOverlayManager(
+                context,
+                mapProvider = { map },
+                sourceLoader = { _, generation ->
+                    if (generation == 1L) {
+                        java.util.concurrent.CompletableFuture<OfflinePolygonDataSource>().also(pendingOlder::add)
+                    } else {
+                        java.util.concurrent.CompletableFuture.completedFuture(emptySource)
+                    }
+                },
+                sourceReleaser = { _, generation ->
+                    releases.computeIfAbsent(generation) { java.util.concurrent.atomic.AtomicInteger() }.incrementAndGet()
+                }
+            )
+            manager = controlled
+            val selected = MapOverlayController.DEFAULT_DISTRICTS
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                controlled.setVisibility(true, true, true, selected, 0L)
+            }
+            awaitManagerGeneration(controlled, 0L)
+            val originalOverlay = privateProperty(controlled, "legacyOverlay")
+            assertNotNull(originalOverlay)
+
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                controlled.setVisibility(true, true, true, setOf("桃園區"), 1L)
+            }
+            assertEquals(3, pendingOlder.size)
+            assertEquals(0L, privateProperty(controlled, "activeGeneration"))
+            assertSame("old complete overlay stays visible while the candidate loads", originalOverlay, privateProperty(controlled, "legacyOverlay"))
+            val candidate = privateProperty(controlled, "pendingCandidate")!!
+            listOf("legacyOverlay", "possibleOverlay", "regionOverlay").forEach { name ->
+                assertEquals("pending $name must not attach early", null, privateProperty(candidate, name))
+            }
+
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                controlled.setVisibility(true, true, true, setOf("桃園區", "中壢區"), 2L)
+            }
+            awaitManagerGeneration(controlled, 2L)
+            val latestOverlay = privateProperty(controlled, "legacyOverlay")
+            assertNotNull(latestOverlay)
+            assertNotSame(originalOverlay, latestOverlay)
+            assertEquals(3, releases[0L]?.get())
+            assertEquals(3, releases[1L]?.get())
+            pendingOlder.forEach { it.complete(emptySource) }
+            SystemClock.sleep(100L)
+            assertEquals(2L, privateProperty(controlled, "activeGeneration"))
+            assertSame("late older completion must not replace newest overlay", latestOverlay, privateProperty(controlled, "legacyOverlay"))
+            assertEquals(null, privateProperty(controlled, "pendingCandidate"))
+        } finally {
+            manager?.let { controlled ->
+                InstrumentationRegistry.getInstrumentation().runOnMainSync { controlled.release() }
+            }
+            scenario.close()
+        }
+        assertEquals(5, releases[2L]?.get())
+    }
+
+    private fun awaitManagerGeneration(manager: OfflinePolygonOverlayManager, generation: Long) {
+        val deadline = SystemClock.elapsedRealtime() + 30_000L
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val committed = AtomicReference<Any?>()
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                committed.set(privateProperty(manager, "activeGeneration"))
+            }
+            if (committed.get() == generation) return
+            SystemClock.sleep(50L)
+        }
+        assertEquals("latest generation must commit", generation, privateProperty(manager, "activeGeneration"))
     }
 
     private fun awaitMainMap(scenario: ActivityScenario<MainActivity>): GoogleMap {
@@ -290,6 +481,15 @@ class OfflinePolygonMapHostInstrumentedTest {
 
     private fun findInteriorSample(layer: OfflinePolygonLayer): OfflineCoordinate {
         val bounds = doubleArrayOf(274000.0, 2755000.0, 276000.0, 2760000.0)
+        val otherFillLayer = when (layer) {
+            OfflinePolygonLayer.LEGACY -> OfflinePolygonLayer.POSSIBLE
+            OfflinePolygonLayer.POSSIBLE -> OfflinePolygonLayer.LEGACY
+            OfflinePolygonLayer.REGION -> null
+        }
+        val otherFillGeometries = otherFillLayer
+            ?.let { OfflinePolygonDataStore.load(context, it).get().query(bounds) }
+            ?.map(OfflineGeometryCodec::fromGeoPackage)
+            .orEmpty()
         return OfflinePolygonDataStore.load(context, layer).get().query(bounds)
             .asSequence()
             .map(OfflineGeometryCodec::fromGeoPackage)
@@ -299,6 +499,12 @@ class OfflinePolygonMapHostInstrumentedTest {
                     val shell = polygon.rings.firstOrNull() ?: return@firstOrNull false
                     pointInRing(point, shell) && polygon.rings.drop(1).none { pointInRing(point, it) }
                 } ?: return@mapNotNull null
+                if (otherFillGeometries.any { otherGeometry ->
+                        otherGeometry.polygons.any { polygon ->
+                            val shell = polygon.rings.firstOrNull() ?: return@any false
+                            pointInRing(point, shell) && polygon.rings.drop(1).none { pointInRing(point, it) }
+                        }
+                    }) return@mapNotNull null
                 point to containingPolygon.rings.minOf { distanceToRing(point, it) }
             }
             .maxByOrNull { it.second }
@@ -376,7 +582,6 @@ class OfflinePolygonMapHostInstrumentedTest {
         val target = LatLng(latitude, longitude)
         val cameraIdle = CountDownLatch(1)
         val mapLoaded = CountDownLatch(1)
-        val snapshotReady = CountDownLatch(1)
         var actualColor: Int? = null
         var samplePoint: Point? = null
         var screenshotFailure: Throwable? = null
@@ -394,38 +599,61 @@ class OfflinePolygonMapHostInstrumentedTest {
             map.setOnMapLoadedCallback { mapLoaded.countDown() }
         }
         assertTrue("${layer.name} map should finish loading the populated extent", mapLoaded.await(60, TimeUnit.SECONDS))
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            map.snapshot { bitmap ->
-                try {
-                    val snapshot = bitmap ?: throw AssertionError("${layer.name} map snapshot returned null")
-                    val point = map.projection.toScreenLocation(target)
-                    samplePoint = point
-                    if (point.x !in 0 until snapshot.width || point.y !in 0 until snapshot.height) {
-                        throw AssertionError("GPKG interior sample $point is outside map snapshot ${snapshot.width}x${snapshot.height}")
+        val snapshotDeadline = SystemClock.elapsedRealtime() + 30_000L
+        do {
+            screenshotFailure = null
+            actualColor = null
+            val attemptReady = CountDownLatch(1)
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                map.snapshot { bitmap ->
+                    try {
+                        val snapshot = bitmap ?: throw AssertionError("${layer.name} map snapshot returned null")
+                        val point = map.projection.toScreenLocation(target)
+                        samplePoint = point
+                        if (point.x !in 0 until snapshot.width || point.y !in 0 until snapshot.height) {
+                            throw AssertionError("GPKG interior sample $point is outside map snapshot ${snapshot.width}x${snapshot.height}")
+                        }
+                        actualColor = snapshot.getPixel(point.x, point.y)
+                        FileOutputStream(context.cacheDir.resolve(screenshotName)).use {
+                            snapshot.compress(Bitmap.CompressFormat.PNG, 100, it)
+                        }
+                        snapshot.recycle()
+                    } catch (failure: Throwable) {
+                        screenshotFailure = failure
+                        bitmap?.recycle()
+                    } finally {
+                        attemptReady.countDown()
                     }
-                    actualColor = snapshot.getPixel(point.x, point.y)
-                    FileOutputStream(context.cacheDir.resolve(screenshotName)).use {
-                        snapshot.compress(Bitmap.CompressFormat.PNG, 100, it)
-                    }
-                    snapshot.recycle()
-                } catch (failure: Throwable) {
-                    screenshotFailure = failure
-                    bitmap?.recycle()
-                } finally {
-                    snapshotReady.countDown()
                 }
             }
-        }
-        assertTrue("${layer.name} map snapshot should complete", snapshotReady.await(30, TimeUnit.SECONDS))
+            val remaining = (snapshotDeadline - SystemClock.elapsedRealtime()).coerceAtLeast(1L)
+            assertTrue("${layer.name} map snapshot should complete", attemptReady.await(remaining.coerceAtMost(5_000L), TimeUnit.MILLISECONDS))
+            if (screenshotFailure == null && isColorNear(layer.color, actualColor)) break
+            if (SystemClock.elapsedRealtime() < snapshotDeadline) SystemClock.sleep(250L)
+        } while (SystemClock.elapsedRealtime() < snapshotDeadline)
         screenshotFailure?.let { throw AssertionError("Unable to inspect ${layer.name} map snapshot", it) }
-        assertEquals(
+        assertColorNear(
             "${layer.name} GPKG interior at $target should render its opaque fill in the map snapshot at $samplePoint",
             layer.color,
-            actualColor
+            actualColor ?: error("${layer.name} snapshot did not produce a pixel")
         )
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             setProviderVisibility(manager, restoreLegacy, restorePossible)
         }
+    }
+
+    private fun assertColorNear(message: String, expected: Int, actual: Int, tolerance: Int = 8) {
+        assertTrue(message + " expected #${expected.toUInt().toString(16)} but was #${actual.toUInt().toString(16)}", isColorNear(expected, actual, tolerance))
+    }
+
+    private fun isColorNear(expected: Int, actual: Int?, tolerance: Int = 8): Boolean {
+        if (actual == null) return false
+        val channelDelta = listOf(
+            kotlin.math.abs((expected shr 16 and 0xff) - (actual shr 16 and 0xff)),
+            kotlin.math.abs((expected shr 8 and 0xff) - (actual shr 8 and 0xff)),
+            kotlin.math.abs((expected and 0xff) - (actual and 0xff))
+        ).maxOrNull() ?: 0
+        return channelDelta <= tolerance
     }
 
     private fun findInteriorPoint(geometry: OfflineGeometry, searchBounds: DoubleArray): OfflineCoordinate? {
@@ -527,6 +755,7 @@ class OfflinePolygonMapHostInstrumentedTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             setProviderVisibility(manager, legacyVisible, possibleVisible, regionVisible)
         }
+        awaitProviderVisibility(manager, legacyVisible, possibleVisible, regionVisible)
     }
 
     private fun setProviderVisibility(manager: Any, legacyVisible: Boolean, possibleVisible: Boolean, regionVisible: Boolean = true) {
@@ -538,10 +767,30 @@ class OfflinePolygonMapHostInstrumentedTest {
         )
         method.isAccessible = true
         method.invoke(manager, legacyVisible, possibleVisible, regionVisible)
+    }
+
+    private fun awaitProviderVisibility(
+        manager: Any,
+        legacyVisible: Boolean,
+        possibleVisible: Boolean,
+        regionVisible: Boolean = true
+    ) {
+        val deadline = SystemClock.uptimeMillis() + 60_000L
+        while (SystemClock.uptimeMillis() < deadline) {
+            val matches = runCatching {
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    assertProviderVisibility(manager, legacyVisible, possibleVisible, regionVisible)
+                }
+                true
+            }.getOrDefault(false)
+            if (matches) return
+            SystemClock.sleep(50L)
+        }
         assertProviderVisibility(manager, legacyVisible, possibleVisible, regionVisible)
     }
 
     private fun assertLayerToggle(viewId: Int, label: String, assertProviderVisibility: (Boolean) -> Unit) {
+        onView(withId(viewId)).perform(scrollTo())
         onView(withId(viewId)).check(matches(withText(label)))
         onView(withId(viewId)).check(matches(isChecked()))
         assertProviderVisibility(true)

@@ -34,4 +34,16 @@ class GutterSearchOptionsTest {
             GutterSearchOptions.summary(listOf("1", "2", "3"), GutterSearchOptions.states)
         )
     }
+
+    @Test
+    fun districtMappingUsesReviewedOrderAndDropsUnknownValues() {
+        assertEquals(
+            listOf("3202", "3205"),
+            GutterSearchOptions.districtCodesForNames(setOf("蘆竹區", "未知區", "中壢區"))
+        )
+        assertEquals(
+            linkedSetOf("中壢區", "蘆竹區"),
+            GutterSearchOptions.districtNamesForCodes(listOf("3205", "bad", "3202"))
+        )
+    }
 }

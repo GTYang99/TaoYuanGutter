@@ -13,27 +13,44 @@ import com.google.android.gms.maps.model.TileOverlay
 import com.google.android.gms.maps.model.TileOverlayOptions
 import com.google.android.gms.maps.model.TileProvider
 import java.io.ByteArrayOutputStream
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal class OfflinePolygonTileProvider(
     context: Context,
     private val layer: OfflinePolygonLayer,
-    private val outlineWidthPx: Float? = null
+    sourceDefinitions: List<OfflinePolygonSource> = listOf(OfflinePolygonSourceCatalog.full(layer)),
+    private val outlineWidthPx: Float? = null,
+    private val selectedDistrictsProvider: () -> Set<String> = { MapOverlayController.DEFAULT_DISTRICTS },
+    private val generationProvider: () -> Long = { 0L },
+    private val sourceLoader: (OfflinePolygonSource) -> CompletableFuture<OfflinePolygonDataSource> = { source ->
+        OfflinePolygonDataStore.load(context, source)
+    },
+    private val sourceReleaser: (OfflinePolygonSource) -> Unit = { source ->
+        OfflinePolygonDataStore.release(context, source)
+    }
 ) : TileProvider {
-    private data class TileKey(val x: Int, val y: Int, val zoom: Int)
+    private data class TileKey(val x: Int, val y: Int, val zoom: Int, val generation: Long)
 
-    private val sourceFuture = OfflinePolygonDataStore.load(context, layer)
+    private val appContext = context.applicationContext
+    private val sourceFutures = sourceDefinitions.map { source ->
+        source to sourceLoader(source)
+    }
+    private val fallbackFutures = ConcurrentHashMap<String, CompletableFuture<OfflinePolygonDataSource>>()
+    private val fallbackSources = ConcurrentHashMap<String, OfflinePolygonSource>()
     private val tileCache = object : LruCache<TileKey, Tile>(MAX_CACHED_TILES) {}
     private val cacheLock = Any()
     private val geometryFailureLogged = AtomicBoolean(false)
     @Volatile private var released = false
 
     override fun getTile(x: Int, y: Int, zoom: Int): Tile? {
-        if (released || zoom !in 0..30) return NO_TILE
+        if (released || (zoom !in 0..30)) return NO_TILE
         val count = 1L shl zoom
         if (x < 0 || y < 0 || x.toLong() >= count || y.toLong() >= count) return NO_TILE
-        val key = TileKey(x, y, zoom)
+        val generation = generationProvider()
+        val key = TileKey(x, y, zoom, generation)
         synchronized(cacheLock) {
             if (released) return NO_TILE
             tileCache.get(key)?.let { return it }
@@ -41,9 +58,25 @@ internal class OfflinePolygonTileProvider(
 
         return try {
             val bounds = WebMercatorTileMath.bounds3826(x, y, zoom)
-            val source = sourceFuture.get()
-            if (released) return NO_TILE
-            val features = source.query(bounds)
+            if (released || generation != generationProvider()) return NO_TILE
+            val features = sourceFutures.flatMap { (definition, future) ->
+                val source = runCatching { future.get() }.getOrElse { failure ->
+                    val fallback = definition.fallback ?: return@flatMap emptyList()
+                    val fallbackFuture = fallbackFuture(fallback)
+                    runCatching { fallbackFuture.get() }
+                        .getOrElse { fallbackFailure ->
+                            Log.e(TAG, "Unable to load local ${layer.name} source ${definition.assetName}", fallbackFailure)
+                            return@flatMap emptyList()
+                        }
+                }
+                val selectedDistricts = if (definition.queryDistricts == MapOverlayController.DEFAULT_DISTRICTS) {
+                    selectedDistrictsProvider()
+                } else {
+                    definition.queryDistricts
+                }
+                source.query(bounds, selectedDistricts)
+            }
+            if (released || generation != generationProvider()) return NO_TILE
             if (features.isEmpty()) return NO_TILE
             val rendered = render(
                 features,
@@ -54,7 +87,7 @@ internal class OfflinePolygonTileProvider(
                 else OfflinePolygonStyle.outlineWidthPxAtZoom(zoom)
             )
             synchronized(cacheLock) {
-                if (released) return NO_TILE
+                if (released || generation != generationProvider()) return NO_TILE
                 tileCache.put(key, rendered)
                 rendered
             }
@@ -70,11 +103,34 @@ internal class OfflinePolygonTileProvider(
         }
     }
 
+    fun whenSourcesReady(): CompletableFuture<Unit> {
+        val readiness = sourceFutures.map { (definition, future) -> sourceReadyFuture(definition, future) }
+        return CompletableFuture.allOf(*readiness.toTypedArray()).thenApply { Unit }
+    }
+
+    private fun sourceReadyFuture(
+        definition: OfflinePolygonSource,
+        future: CompletableFuture<OfflinePolygonDataSource>
+    ): CompletableFuture<Unit> = sourceReadiness(
+        primary = future,
+        fallback = definition.fallback?.let { fallback -> { fallbackFuture(fallback) } },
+        released = { released }
+    )
+
+    private fun fallbackFuture(source: OfflinePolygonSource): CompletableFuture<OfflinePolygonDataSource> =
+        fallbackFutures.computeIfAbsent(source.assetName) {
+            fallbackSources[source.assetName] = source
+            sourceLoader(source)
+        }
+
     fun release() {
         synchronized(cacheLock) {
+            if (released) return
             released = true
             tileCache.evictAll()
         }
+        sourceFutures.forEach { (source, _) -> sourceReleaser(source) }
+        fallbackSources.values.forEach(sourceReleaser)
     }
 
     private fun render(features: List<ByteArray>, x: Int, y: Int, zoom: Int, outlineWidthPx: Float): Tile {
@@ -153,8 +209,17 @@ internal object OfflinePolygonStyle {
 
 internal class OfflinePolygonOverlayManager(
     context: Context,
-    private val mapProvider: () -> GoogleMap?
+    private val mapProvider: () -> GoogleMap?,
+    private val generationProvider: () -> Long = { 0L },
+    private val sourceLoader: (OfflinePolygonSource, Long) -> CompletableFuture<OfflinePolygonDataSource> = { source, _ ->
+        OfflinePolygonDataStore.load(context, source)
+    },
+    private val sourceReleaser: (OfflinePolygonSource, Long) -> Unit = { source, _ ->
+        OfflinePolygonDataStore.release(context, source)
+    }
 ) {
+    constructor(context: Context, mapProvider: () -> GoogleMap?) : this(context, mapProvider, { 0L })
+
     private val appContext = context.applicationContext
     private var legacyProvider: OfflinePolygonTileProvider? = null
     private var possibleProvider: OfflinePolygonTileProvider? = null
@@ -162,23 +227,163 @@ internal class OfflinePolygonOverlayManager(
     private var legacyOverlay: TileOverlay? = null
     private var possibleOverlay: TileOverlay? = null
     private var regionOverlay: TileOverlay? = null
+    private var activeDistricts: Set<String>? = null
+    private var activeGeneration: Long? = null
+    private var pendingCandidate: Candidate? = null
+    private var pendingRequestId = 0L
 
-    fun setVisibility(showLegacy: Boolean, showPossible: Boolean, showRegion: Boolean = false) {
-        setLegacyVisible(showLegacy)
-        setPossibleVisible(showPossible)
-        setRegionVisible(showRegion)
+    private data class Candidate(
+        val legacyProvider: OfflinePolygonTileProvider?,
+        val legacyOverlay: TileOverlay?,
+        val possibleProvider: OfflinePolygonTileProvider?,
+        val possibleOverlay: TileOverlay?,
+        val regionProvider: OfflinePolygonTileProvider?,
+        val regionOverlay: TileOverlay?
+    ) {
+        fun providers(): List<OfflinePolygonTileProvider> = listOfNotNull(
+            legacyProvider, possibleProvider, regionProvider
+        )
+
+        fun release() {
+            legacyOverlay?.remove()
+            possibleOverlay?.remove()
+            regionOverlay?.remove()
+            providers().forEach { it.release() }
+        }
+    }
+
+    fun setVisibility(showLegacy: Boolean, showPossible: Boolean, showRegion: Boolean) {
+        setVisibility(
+            showLegacy = showLegacy,
+            showPossible = showPossible,
+            showRegion = showRegion,
+            selectedDistricts = MapOverlayController.DEFAULT_DISTRICTS,
+            generation = generationProvider()
+        )
+    }
+
+    fun setVisibility(
+        showLegacy: Boolean,
+        showPossible: Boolean,
+        showRegion: Boolean = false,
+        selectedDistricts: Set<String> = MapOverlayController.DEFAULT_DISTRICTS,
+        generation: Long = generationProvider()
+    ) {
+        if (activeDistricts != selectedDistricts || activeGeneration != generation) {
+            stageVisibility(showLegacy, showPossible, showRegion, selectedDistricts, generation)
+            return
+        }
+        setLegacyVisible(showLegacy, selectedDistricts, generation)
+        setPossibleVisible(showPossible, selectedDistricts, generation)
+        setRegionVisible(showRegion, selectedDistricts, generation)
     }
 
     fun release() {
-        setLegacyVisible(false)
-        setPossibleVisible(false)
-        setRegionVisible(false)
+        pendingRequestId++
+        pendingCandidate?.release()
+        pendingCandidate = null
+        clearOverlays()
+        activeDistricts = null
+        activeGeneration = null
     }
 
-    private fun setLegacyVisible(visible: Boolean) {
+    private fun stageVisibility(
+        showLegacy: Boolean,
+        showPossible: Boolean,
+        showRegion: Boolean,
+        selectedDistricts: Set<String>,
+        generation: Long
+    ) {
+        pendingRequestId++
+        val requestId = pendingRequestId
+        pendingCandidate?.release()
+        val candidate = Candidate(
+            createProvider(showLegacy, OfflinePolygonLayer.LEGACY, selectedDistricts, generation),
+            null,
+            createProvider(showPossible, OfflinePolygonLayer.POSSIBLE, selectedDistricts, generation),
+            null,
+            createProvider(showRegion, OfflinePolygonLayer.REGION, selectedDistricts, generation),
+            null
+        )
+        pendingCandidate = candidate
+        CompletableFuture.allOf(*candidate.providers().map { it.whenSourcesReady() }.toTypedArray())
+            .whenComplete { _, _ ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    if (requestId != pendingRequestId || pendingCandidate !== candidate) {
+                        candidate.release()
+                        return@post
+                    }
+                    clearOverlays()
+                    val legacy = attach(candidate.legacyProvider, 0.1f)
+                    val possible = attach(candidate.possibleProvider, 0f)
+                    val region = attach(candidate.regionProvider, -0.5f)
+                    legacyProvider = legacy.first
+                    legacyOverlay = legacy.second
+                    possibleProvider = possible.first
+                    possibleOverlay = possible.second
+                    regionProvider = region.first
+                    regionOverlay = region.second
+                    activeDistricts = selectedDistricts
+                    activeGeneration = generation
+                    pendingCandidate = null
+                }
+            }
+    }
+
+    private fun createProvider(
+        visible: Boolean,
+        layer: OfflinePolygonLayer,
+        selectedDistricts: Set<String>,
+        generation: Long
+    ): OfflinePolygonTileProvider? = if (visible) OfflinePolygonTileProvider(
+        appContext,
+        layer,
+        sourceDefinitions = if (layer == OfflinePolygonLayer.REGION) {
+            listOf(OfflinePolygonSourceCatalog.full(layer))
+        } else {
+            sourceDefinitions(layer, selectedDistricts)
+        },
+        selectedDistrictsProvider = { selectedDistricts },
+        generationProvider = { generation },
+        sourceLoader = { source -> sourceLoader(source, generation) },
+        sourceReleaser = { source -> sourceReleaser(source, generation) }
+    ) else null
+
+    private fun attach(
+        provider: OfflinePolygonTileProvider?,
+        zIndex: Float
+    ): Pair<OfflinePolygonTileProvider?, TileOverlay?> {
+        if (provider == null) return null to null
+        val overlay = mapProvider()?.addTileOverlay(
+            TileOverlayOptions().tileProvider(provider).zIndex(zIndex).transparency(0f)
+        )
+        return if (overlay == null) {
+            provider.release()
+            null to null
+        } else {
+            provider to overlay
+        }
+    }
+
+    private fun clearOverlays() {
+        legacyOverlay?.remove()
+        legacyOverlay = null
+        legacyProvider?.release()
+        legacyProvider = null
+        possibleOverlay?.remove()
+        possibleOverlay = null
+        possibleProvider?.release()
+        possibleProvider = null
+        regionOverlay?.remove()
+        regionOverlay = null
+        regionProvider?.release()
+        regionProvider = null
+    }
+
+    private fun setLegacyVisible(visible: Boolean, selectedDistricts: Set<String>, generation: Long) {
         if (visible) {
             if (legacyOverlay == null) {
-                val provider = OfflinePolygonTileProvider(appContext, OfflinePolygonLayer.LEGACY)
+                val provider = createProvider(true, OfflinePolygonLayer.LEGACY, selectedDistricts, generation)!!
                 legacyProvider = provider
                 legacyOverlay = mapProvider()?.addTileOverlay(
                     TileOverlayOptions().tileProvider(provider).zIndex(0.1f).transparency(0f)
@@ -196,10 +401,10 @@ internal class OfflinePolygonOverlayManager(
         }
     }
 
-    private fun setPossibleVisible(visible: Boolean) {
+    private fun setPossibleVisible(visible: Boolean, selectedDistricts: Set<String>, generation: Long) {
         if (visible) {
             if (possibleOverlay == null) {
-                val provider = OfflinePolygonTileProvider(appContext, OfflinePolygonLayer.POSSIBLE)
+                val provider = createProvider(true, OfflinePolygonLayer.POSSIBLE, selectedDistricts, generation)!!
                 possibleProvider = provider
                 possibleOverlay = mapProvider()?.addTileOverlay(
                     TileOverlayOptions().tileProvider(provider).zIndex(0f).transparency(0f)
@@ -217,10 +422,10 @@ internal class OfflinePolygonOverlayManager(
         }
     }
 
-    private fun setRegionVisible(visible: Boolean) {
+    private fun setRegionVisible(visible: Boolean, selectedDistricts: Set<String>, generation: Long) {
         if (visible) {
             if (regionOverlay == null) {
-                val provider = OfflinePolygonTileProvider(appContext, OfflinePolygonLayer.REGION)
+                val provider = createProvider(true, OfflinePolygonLayer.REGION, selectedDistricts, generation)!!
                 regionProvider = provider
                 regionOverlay = mapProvider()?.addTileOverlay(
                     TileOverlayOptions().tileProvider(provider).zIndex(-0.5f).transparency(0f)
@@ -237,4 +442,11 @@ internal class OfflinePolygonOverlayManager(
             regionProvider = null
         }
     }
+
+    private fun sourceDefinitions(layer: OfflinePolygonLayer, selectedDistricts: Set<String>): List<OfflinePolygonSource> =
+        if (selectedDistricts == MapOverlayController.DEFAULT_DISTRICTS) {
+            listOf(OfflinePolygonSourceCatalog.full(layer))
+        } else {
+            selectedDistricts.sorted().map { district -> OfflinePolygonSourceCatalog.district(layer, district) }
+        }
 }
