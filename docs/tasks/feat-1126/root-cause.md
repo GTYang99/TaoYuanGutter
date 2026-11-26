@@ -8,13 +8,14 @@
 
 ## Findings
 
-### ISS-1126-004 — Deselect-all selection is reverted on unconfirmed dismissal
+### ISS-1126-004 — Deselect-all leaves the dialog rows checked
 
 - Category: `implementation_regression`; priority: P2.
-- The district selector's neutral button clears its local set and immediately publishes the empty set to the shared overlay state. However, only the positive Confirm button sets `confirmed = true`.
-- On Back, outside dismissal, or Cancel, `setOnDismissListener` calls `restoreDistrictNames(openingDistricts, districtRevision)`. If no later selection superseded the event, this restores the opening set. Thus a deselect-all action can appear to work while the dialog is open, then return to all-selected when the dialog closes without Confirm.
+- The district selector's neutral button clears the local `selected` set and publishes the empty set to the host. The dialog is built with a separate `BooleanArray` of checked rows. The neutral action updated `ListView` check states but did not update that backing array.
+- The Android multi-choice list redraws from the original BooleanArray, so the rows remained checked even though the host's canonical district set had become empty. The first regression test checked only host state after dismissing the dialog and therefore missed the visible checked rows.
+- A second issue remains relevant to dismissal: only positive Confirm sets `confirmed = true`, and unconfirmed ordinary row edits roll back on dismissal. The neutral all-toggle is now tracked as an explicit selection action, so it remains committed on dismiss as required by the user's behavior request.
 - The earlier approved plan explicitly chose rollback for every unconfirmed dismissal. The user's current request changes that behavior for the explicit deselect-all action: that action must persist as an intentional selection. Ordinary row edits may continue to roll back on Cancel/Back/outside unless the user specifies otherwise.
-- A separate possible interaction risk is that each live callback rebuilds the underlying condition fields while the alert dialog remains open. The selection set itself is independent, so this is not established as the root cause; retain as a regression check during the fix.
+- Each district event also rebuilds the underlying condition fields while the alert dialog remains open. The focused reproduction now exercises this production-like callback and verifies the checked rows directly.
 
 ### ISS-1126-005 — Accordion sections are independent
 
@@ -34,5 +35,5 @@
 
 ## Root-Cause Status
 
-- All three behaviors have a source-level cause identified; the deselect-all rollback was reproduced and corrected by Android UI regression coverage.
-- Post-fix focused emulator verification passes 6/6. The related issues are resolved in the implementation and await independent Verification.
+- All three behaviors have source-level causes identified. The deselect-all defect was reproduced as a checked-row cache mismatch and corrected by synchronizing both the ListView and its backing BooleanArray.
+- The targeted case and full focused emulator class pass after the checked-state fix. Independent Verification remains pending for the combined task.

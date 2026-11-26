@@ -153,6 +153,12 @@ class GutterSearchBottomSheetCrashUiTest {
             }
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             onView(withText(R.string.gutter_search_deselect_all)).inRoot(isDialog()).perform(click())
+            scenario.onActivity { activity ->
+                val host = findHost(activity)
+                assertTrue("The shared selection should clear immediately", host.districtNames.isEmpty())
+                assertEquals("The dialog must immediately clear every district check", 0,
+                    host.searchSheet()!!.visibleChoiceCheckedCountForTesting())
+            }
             pressBack()
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             scenario.onActivity { activity ->
@@ -237,6 +243,7 @@ class GutterSearchBottomSheetCrashUiTest {
         override fun currentDistrictNames() = districtNames
         override fun onDistrictNamesChanged(names: Set<String>): Long {
             districtNames = names
+            searchSheet()?.renderDraftFilters(currentDraftFilters())
             return 1L
         }
         override fun restoreDistrictNames(names: Set<String>, expectedRevision: Long) { districtNames = names }

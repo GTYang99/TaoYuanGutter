@@ -8,11 +8,11 @@ The user reported three UI defects after feat-1126 implementation:
 2. Conditions and results must behave as paired accordion sections.
 3. Opening the map search sheet must show the sheet fully expanded, regardless of whether search results are active.
 
-Source review mapped these to the three implementation issues in `issue-log.md` and the evidence in `root-cause.md`. Deselect-all is published immediately, but the dialog's unconfirmed-dismissal handler restores the opening selection. Section toggles are independent. The sheet explicitly selects half-expanded state for an active search.
+Source review mapped these to the three implementation issues in `issue-log.md` and the evidence in `root-cause.md`. For deselect-all, the shared selection was emptied, but the multi-choice dialog's backing checked-state array remained all-true and restored the checkmarks during redraw. Section toggles were independent. The sheet explicitly selected half-expanded state for an active search.
 
-The first item overrides the earlier planning assumption that every unconfirmed dismissal rolls back district changes: the user now expects the explicit deselect-all command to persist. The revised behavior should distinguish this explicit all-toggle from ordinary unconfirmed row edits, preserving the latter's rollback behavior. This is a user-approved behavioral correction; no API or persistence contract changes are needed.
+The explicit deselect-all command persists through dismissal, while ordinary unconfirmed row edits still roll back. The UI implementation must synchronize the selected-code set, the host selection, the dialog's backing BooleanArray, and ListView checked state together. This is a user-approved behavioral correction; no API or persistence contract changes are needed.
 
-Affected source: `GutterSearchBottomSheet.kt`; focused UI tests should cover all-toggle dismissal, mutual exclusion in both directions, and initial expanded sheet state with an active search. No code was changed during this diagnostic phase. Runtime reproduction is still unverified; the root causes above are supported by source paths.
+Affected source: `GutterSearchBottomSheet.kt`; emulator regression asserts the shared selection is empty and the dialog's checked count is zero immediately after the all-toggle, then confirms persistence after Back. A separate case preserves ordinary Cancel rollback.
 
 ## Current Behavior
 

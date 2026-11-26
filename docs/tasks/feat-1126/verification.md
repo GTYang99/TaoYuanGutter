@@ -29,14 +29,14 @@ The test command used a temporary ignored `local.properties` with `MAPS_API_KEY=
 
 | Issue | Result | Evidence |
 |---|---|---|
-| ISS-1126-004: explicit deselect-all persists | PASS | `deselectAllPersistsWhenDistrictDialogClosesWithBack`; empty district selection remains after Back. |
+| ISS-1126-004: explicit deselect-all clears visible rows and persists | PASS | Updated emulator case asserts canonical selection empty and `ListView.checkedItemCount == 0` immediately after tapping 取消全選, with production-like host re-render callback, then asserts empty state remains after Back. |
 | ISS-1126-004 regression guard: ordinary unconfirmed edit rolls back | PASS | `ordinaryDistrictEditStillRollsBackWhenDialogIsCanceled`; opening all-district selection is restored after Cancel. |
 | ISS-1126-005: paired accordion sections | PASS | `expandingOneSectionCollapsesTheOther` checks conditions→results and results→conditions. |
 | ISS-1126-006: active search opens fully expanded | PASS | `reopeningActiveSearchStartsFullyExpanded` asserts `STATE_EXPANDED`. |
 
 ## Acceptance Criteria
 
-The following reports address the full approved feat-1126 task and are not inferred from this focused UI suite:
+The following reports address the full approved feat-1126 task and are not inferred from this focused UI suite. The follow-up fix on `codex/feat/feat-1126` synchronizes the `BooleanArray` backing the dialog with the ListView and has passed the updated targeted case and full six-case search-sheet suite. The complete feat-1126 acceptance criteria remain:
 
 | AC | Result | Reason |
 |---|---|---|

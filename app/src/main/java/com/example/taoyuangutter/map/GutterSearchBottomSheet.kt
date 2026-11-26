@@ -372,6 +372,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(label)
             .setMultiChoiceItems(options.map { it.label }.toTypedArray(), checked) { _, which, isChecked ->
+                checked[which] = isChecked
                 if (isChecked) selected += options[which].code else selected -= options[which].code
                 if (isDistrictSelector) {
                     draft = draft.copy(townCodes = options.map { it.code }.filter { it in selected })
@@ -401,9 +402,13 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
                     draft = draft.copy(townCodes = options.map { it.code }.filter { it in selected })
                     districtRevision = host()?.onDistrictNamesChanged(GutterSearchOptions.districtNamesForCodes(selected)) ?: districtRevision
                 }
+                dialog.listView.clearChoices()
                 options.indices.forEach { index ->
-                    dialog.listView.setItemChecked(index, options[index].code in selected)
+                    val isChecked = options[index].code in selected
+                    checked[index] = isChecked
+                    dialog.listView.setItemChecked(index, isChecked)
                 }
+                dialog.listView.invalidateViews()
                 dialog.getButton(DialogInterface.BUTTON_NEUTRAL).text = getString(
                     if (allSelected()) R.string.gutter_search_deselect_all else R.string.gutter_search_all
                 )
@@ -423,6 +428,8 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
     }
 
     private var dialogOrNull: androidx.appcompat.app.AlertDialog? = null
+
+    internal fun visibleChoiceCheckedCountForTesting(): Int? = dialogOrNull?.listView?.checkedItemCount
 
     private fun outlinedButton(text: String): MaterialButton =
         MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {

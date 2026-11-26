@@ -39,10 +39,10 @@
 - Priority: P2
 - Status: resolved
 - Phase: debug
-- Impact: District deselect-all may revert after the selector closes, leaving the polygon layer and search filter at all-selected.
-- Evidence: `GutterSearchBottomSheet.showMultiChoiceDialog` marks only positive Confirm as confirmed; `setOnDismissListener` restores the opening selection for any unconfirmed dismissal. The neutral deselect-all action publishes empty selection but does not mark the intentional action as committed.
+- Impact: The host selection clears but all district rows remain visually checked in the open selector.
+- Evidence: The neutral action cleared its Kotlin selection set and sent the empty names to the host, but the dialog's multi-choice BooleanArray remained at its initial all-selected values. The focused emulator case asserted host selection empty and observed `ListView.checkedItemCount == 13` before the fix.
 - Acceptance criteria: feat-1126 AC-001 and the user's follow-up requiring deselect-all to persist.
-- Resolution: Explicit all-toggle events now bypass dismissal rollback; ordinary row edits still restore their opening selection. Emulator tests cover deselect-all + Back and row edit + Cancel.
+- Resolution: All-toggle now updates the backing checked BooleanArray and ListView choice state as well as the host selection. Explicit all-toggle persists on dismissal; ordinary row edits still restore the opening selection. Emulator tests assert zero checked rows immediately and cover Back persistence plus ordinary Cancel rollback.
 - Next action: verification.
 
 ## ISS-1126-005
