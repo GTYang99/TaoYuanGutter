@@ -167,3 +167,19 @@ The change is ready for independent Verification on the new committed revision. 
 - Implementation commit: `6cd47fce` (`fix(feat-1124): keep search sheet height`).
 - Branch: `codex/feat/feat-1124`.
 - Post-commit worktree review: only the pre-existing user change in `gradle/libs.versions.toml` remains unstaged.
+
+## Debug Fix — ISS-1124-08 Instrumentation Host Visibility
+
+- Root cause: `TestSearchSheetHostFragment` was private, so FragmentManager rejected it before opening the search sheet. The only code change for this fix is to make the nested fixture public; it remains a static nested Kotlin class with an implicit public no-argument constructor.
+- AC mapping: the focused sheet-construction case exercises the AC-001 setup boundary; two height cases exercise AC-008 behavior. These cases passed below. They do not by themselves provide full visual, collapse/drag, backend, or end-to-end acceptance evidence for either AC.
+
+| Check | Command/source | Result | Evidence and limits |
+|---|---|---|---|
+| Android app and instrumentation compilation | `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest --offline --no-daemon --console=plain` (using temporary `debug.properties` with `MAPS_API_KEY=verification-placeholder`) | PASS | `:app:compileDebugKotlin`, `:app:compileDebugAndroidTestKotlin`, and both APK packaging tasks completed. The Gradle task later returned failure on the attached physical device, documented next. The placeholder file was removed automatically; no real key was read or changed. |
+| Connected physical-device run | Same Gradle command; device XQ-AU52, Android 12 | ENVIRONMENT FAILURE | All three cases stopped at `DialogFragment.show()` with `IllegalStateException: Can not perform this action after onSaveInstanceState`. Read-only device inspection showed `mWakefulness=Asleep` and focus on Xperia Launcher. This run is not product behavior evidence; the sleeping device was not woken or changed. |
+| Focused instrumentation runtime | `adb -s emulator-5554 install -r -d app/build/outputs/apk/debug/app-debug.apk && adb -s emulator-5554 install -r -d app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk && adb -s emulator-5554 shell am instrument -w -e class com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest com.example.taoyuangutter.test/androidx.test.runner.AndroidJUnitRunner` | PASS | Medium_Phone AVD, model `sdk_gphone16k_arm64`, Android 16 / API 36. Output: `OK (3 tests)`; sheet construction, search-height preservation, and reopening active search all executed. APK install used `-d` to allow the debug build's version code without uninstalling existing emulator data. |
+| Scoped whitespace review | `git diff --check` | PASS | No whitespace errors in the fixture and task artifact changes. |
+
+The first attempt without a temporary debug placeholder stopped at manifest processing because this worktree has no `MAPS_API_KEY`. A temporary, non-secret `debug.properties` placeholder enabled compilation and was removed after the command. The attached physical Xperia is asleep, so runtime evidence is from the isolated AVD only. Backend evidence, complete device UI acceptance, and CI remain NOT VERIFIED.
+
+- Implementation result: public test-host fixture and focused instrumentation suite ready for Independent Verification on the committed revision.

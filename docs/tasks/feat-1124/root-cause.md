@@ -33,3 +33,22 @@ The online map filter sheet cannot open on this path. The minimum correction is 
 ## Classification
 
 Confirmed implementation regression. ADB remains unavailable here, so the report's runtime stack is the only device evidence; the source line and exception type align exactly.
+
+## Issue ISS-1124-08 — Search-sheet instrumentation fixture cannot launch
+
+Date: 2026-11-26
+
+### Evidence and Acceptance Criteria
+
+- Issue: `ISS-1124-08`, a P2 instrumentation test-fixture regression.
+- Verification Iteration 11 ran the focused `GutterSearchBottomSheetCrashUiTest` on `emulator-5554` (Android 16 / API 36). The test runner stopped in `MainShellActivity.onCreate()` before opening the search sheet and reported: `TestSearchSheetHostFragment must be a public static class`.
+- The fixture is declared `private class TestSearchSheetHostFragment` at the end of `app/src/androidTest/java/com/example/taoyuangutter/map/GutterSearchBottomSheetCrashUiTest.kt`.
+- AC-001 and AC-008 are the criteria whose planned focused cases need this host. Neither product behavior was exercised by this failed run, so they remain NOT VERIFIED rather than failed.
+
+### Root Cause
+
+The test host Fragment is a private nested Kotlin class. Kotlin nested classes are static by default, but this fixture is not public. AndroidX FragmentManager requires a Fragment class to be public and static so it can instantiate the host through its Fragment lifecycle/reflection path. It rejects the private fixture while the activity installs its test fragment, before `GutterSearchBottomSheet` is created. The failure is in test setup; it does not demonstrate a production search-sheet defect.
+
+### Impact and Regression Risk
+
+The fixture prevents all cases in this instrumentation class from running, leaving the sheet-open regression case for AC-001 and height-preservation/reopen cases for AC-008 without runtime evidence. The production implementation and public app behavior are unaffected by correcting the fixture's visibility. Regression risk is limited to the instrumentation class: keep the class nested without `inner`, and retain its public no-argument constructor so it remains a public static Fragment class.

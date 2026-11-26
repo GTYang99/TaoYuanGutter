@@ -94,12 +94,14 @@
 ## ISS-1124-08 — Search-sheet instrumentation fixture cannot launch
 
 - Task: feat-1124
-- Phase: verification
+- Phase: implementation
 - Category: implementation_regression
 - Priority: P2
-- Status: open
+- Status: resolved
 - Impact: The focused Android UI tests stop before opening the search sheet, leaving the filter-sheet launch and height behavior without runtime evidence.
 - Expected: `GutterSearchBottomSheetCrashUiTest` launches its host fragment and executes the focused filter-sheet cases.
 - Evidence: On revision `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`, `:app:connectedDebugAndroidTest` on emulator `emulator-5554` failed at `openingSheetBuildsConditionTextFields`. The runner reports `TestSearchSheetHostFragment must be a public static class` while `MainShellActivity.onCreate()` adds the test fragment. The fixture is declared `private class` in `GutterSearchBottomSheetCrashUiTest.kt:116`; the report is under `/private/tmp/feat1124-verify.DMHd38/app/build/reports/androidTests/connected/debug/`.
-- Implementation: No code changed during Verification. The app's sheet-opening behavior was not reached; this is a test-fixture failure, not evidence of an AC behavior failure.
-- Next action: Debug / correct the instrumentation fixture, then rerun the focused cases.
+- Root cause: The fixture is a private nested Kotlin Fragment class. FragmentManager requires it to be public and static; it rejects the host before creating the sheet. AC-001 and AC-008 remain NOT VERIFIED because no product behavior was reached.
+- Fix plan: Remove `private`, retain the nested non-`inner` class and public no-argument constructor, and rerun the focused instrumentation class on the emulator. No production code is in scope.
+- Resolution: Made the nested host Fragment public and retained its static nested form/no-argument constructor. The focused instrumentation class passed all three cases on the Medium_Phone API 36 emulator.
+- Next action: Independent Verification / verify the new committed revision; full AC-001/AC-008 visual and interaction coverage remains subject to the Verification plan.

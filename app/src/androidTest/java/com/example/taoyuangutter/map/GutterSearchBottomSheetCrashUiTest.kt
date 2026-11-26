@@ -113,7 +113,7 @@ class GutterSearchBottomSheetCrashUiTest {
         return BottomSheetBehavior.from(bottomSheet!!)
     }
 
-    private class TestSearchSheetHostFragment : Fragment(), GutterSearchBottomSheet.Host {
+    class TestSearchSheetHostFragment : Fragment(), GutterSearchBottomSheet.Host {
         var searchActive = false
 
         override fun onCreateView(
