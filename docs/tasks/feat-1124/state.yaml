@@ -2,8 +2,8 @@ task:
   id: feat-1124
   type: bugfix
 
-phase: implementation
-status: implementation_complete
+phase: verification
+status: verification_not_verified
 
 knowledge_resolution:
   status: resolved
@@ -29,12 +29,12 @@ validation:
 
 git:
   branch: codex/feat/feat-1124
-  commit: 48b42526836e1c9d51577dbaea59f499f87144f3
+  commit: e52be14a04b086118a5aa6d30ae61b9a213ed2ae
   status: committed
 
 verification:
-  result: pending
-  category: null
+  result: not_verified
+  category: environment
   failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
     - AC-001
@@ -54,10 +54,11 @@ release:
   status: pending
 
 blocking:
+  - Full physical-device visual and interaction checks remain unavailable; the focused AVD cases cover only sheet construction and height behavior.
   - Backend request/response evidence for corrected filter codes and filter-only requests is unavailable.
   - No pull request, workflow run, or commit status exists for the target revision, so CI evidence is unavailable.
 debug:
   status: completed
   issue_id: ISS-1124-08
   root_cause: identified
-next_action: verification
+next_action: infrastructure

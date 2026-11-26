@@ -67,29 +67,29 @@
 ## ISS-1124-06 — App crashes when opening main-map search
 
 - Task: feat-1124
-- Phase: implementation
+- Phase: verification
 - Category: implementation_regression
 - Priority: P1
-- Status: open
+- Status: verified
 - Impact: User reports that tapping the main-map filter button closes the app before the search panel becomes usable.
 - Expected: Tapping the filter button opens the search panel.
 - Evidence: User-provided AndroidRuntime trace on 2026-11-25 shows `ClassCastException` in `TextInputLayout.updateInputLayoutMargins()` while `GutterSearchBottomSheet.addTextField()` adds the first input. The call is reached from `buildConditionFields()` during `onViewCreated()`. Production source at the cited line passes a generic `ViewGroup.LayoutParams`.
-- Implementation: Replaced the generic child params with `LinearLayout.LayoutParams` and added a focused instrumentation regression test that opens the sheet. The app and test compile successfully; runtime execution is still unavailable because ADB cannot start.
-- Next action: Verification / run the focused instrumentation test and confirm the filter sheet opens on Android.
+- Implementation: Replaced the generic child params with `LinearLayout.LayoutParams`. On revision `e52be14a04b086118a5aa6d30ae61b9a213ed2ae`, the focused `openingSheetBuildsConditionTextFields` case passed on the isolated Medium_Phone API 36 emulator, confirming that condition fields are constructed without the reported exception.
+- Next action: None for the field-construction crash. Main-map entry wiring and AC-001 visual checks remain part of task verification.
 
 
 ## ISS-1124-07 — Search submission moves the open sheet downward
 
 - Task: feat-1124
-- Phase: implementation
+- Phase: verification
 - Category: requirement_gap
 - Priority: P2
-- Status: open
+- Status: verified
 - Impact: Submitting a search from a full-height sheet caused it to move down to the partial height, reducing the visible result area.
 - Expected: Starting/completing a search preserves the current height of the already open sheet; the user controls any drag. Reopening a sheet with active results still starts partially expanded.
 - Evidence: User correction on 2026-11-25; source review found the Search-handler `STATE_HALF_EXPANDED` call after `onSearchRequested()`. `MapWorkspaceFragment.requestFilterSearch()` activates filters synchronously before launching the query.
-- Implementation: Removed the Search-handler state transition and its now-unused helper. Added instrumentation cases for retaining expanded state after a simulated completed search and reopening active results at half height. App/JVM/instrumentation compilation passes; runtime remains unverified because ADB cannot start.
-- Next action: Verification / run the focused instrumentation cases on Android and confirm AC-008.
+- Implementation: Removed the Search-handler state transition and its now-unused helper. On revision `e52be14a04b086118a5aa6d30ae61b9a213ed2ae`, both focused height cases passed on the isolated Medium_Phone API 36 emulator.
+- Next action: None for the sheet-height defect; the remaining AC-008 collapse, scroll, badge, and loading behaviors still need verification.
 
 ## ISS-1124-08 — Search-sheet instrumentation fixture cannot launch
 
@@ -97,11 +97,11 @@
 - Phase: implementation
 - Category: implementation_regression
 - Priority: P2
-- Status: resolved
+- Status: verified
 - Impact: The focused Android UI tests stop before opening the search sheet, leaving the filter-sheet launch and height behavior without runtime evidence.
 - Expected: `GutterSearchBottomSheetCrashUiTest` launches its host fragment and executes the focused filter-sheet cases.
-- Evidence: On revision `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`, `:app:connectedDebugAndroidTest` on emulator `emulator-5554` failed at `openingSheetBuildsConditionTextFields`. The runner reports `TestSearchSheetHostFragment must be a public static class` while `MainShellActivity.onCreate()` adds the test fragment. The fixture is declared `private class` in `GutterSearchBottomSheetCrashUiTest.kt:116`; the report is under `/private/tmp/feat1124-verify.DMHd38/app/build/reports/androidTests/connected/debug/`.
-- Root cause: The fixture is a private nested Kotlin Fragment class. FragmentManager requires it to be public and static; it rejects the host before creating the sheet. AC-001 and AC-008 remain NOT VERIFIED because no product behavior was reached.
+- Evidence: On revision `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`, the test runner rejected the private fixture before opening the sheet. After the Debug fix, all three cases passed independently on revision `e52be14a04b086118a5aa6d30ae61b9a213ed2ae` using the isolated Medium_Phone API 36 emulator (`OK (3 tests)`).
+- Root cause: The fixture was a private nested Kotlin Fragment class. FragmentManager requires it to be public and static; the initial runner rejected the host before creating the sheet. After the fixture fix, the focused construction and height cases pass; the broader AC-001/AC-008 criteria remain NOT VERIFIED.
 - Fix plan: Remove `private`, retain the nested non-`inner` class and public no-argument constructor, and rerun the focused instrumentation class on the emulator. No production code is in scope.
 - Resolution: Made the nested host Fragment public and retained its static nested form/no-argument constructor. The focused instrumentation class passed all three cases on the Medium_Phone API 36 emulator.
-- Next action: Independent Verification / verify the new committed revision; full AC-001/AC-008 visual and interaction coverage remains subject to the Verification plan.
+- Next action: None for the test-fixture defect; full AC-001/AC-008 visual and interaction coverage remains subject to the Verification plan.

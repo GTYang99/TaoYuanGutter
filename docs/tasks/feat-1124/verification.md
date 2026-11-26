@@ -114,3 +114,47 @@ Classification: `implementation` test-fixture failure, recorded as `ISS-1124-08`
 The ADB sandbox restriction is documented and can be bypassed for test execution with elevated scope. The rerun exposed a repository test-fixture defect, so the verification failure is classified as `implementation` and routes to Debug. AC-001 and AC-008 remain NOT VERIFIED; no product behavior failure was observed. Backend integration and CI evidence are also still unavailable.
 
 **FAIL (test-fixture implementation failure)** — the focused instrumentation run aborts before exercising the sheet. Fix `ISS-1124-08` through Debug, then rerun the focused instrumentation cases. Do not advance to Release.
+
+## Independent Verification Rerun — Iteration 12
+
+Date: 2026-11-26
+
+### Revision and Test Environment
+
+- Exact revision under test: `e52be14a04b086118a5aa6d30ae61b9a213ed2ae` on `codex/feat/feat-1124`.
+- A clean source snapshot was extracted from that commit at `/private/tmp/feat1124-verify-current.2XdItH`. The task worktree was not used for builds or device testing. The snapshot used committed AGP `9.5.1` and a temporary `MAPS_API_KEY=verification-placeholder`; no real key was read or copied.
+- JVM command: `./gradlew :app:testDebugUnitTest --tests 'com.example.taoyuangutter.api.ScopeSearchFiltersTest' --tests 'com.example.taoyuangutter.map.ScopeMapCoordinatorTest' --tests 'com.example.taoyuangutter.map.ScopeViewportLoaderQueryTest' --tests 'com.example.taoyuangutter.map.GutterSearchOptionsTest' --tests 'com.example.taoyuangutter.map.ScopeViewportBoundsPolicyTest' --tests 'com.example.taoyuangutter.map.GutterSearchResultTest' --tests 'com.example.taoyuangutter.map.GutterSearchDateLabelFormatterTest' --offline --no-daemon --console=plain`.
+- JVM result: **PASS**, 24 tests across 7 classes, 0 failures/errors/skips; `BUILD SUCCESSFUL in 1m 38s`. XML results are under `/private/tmp/feat1124-verify-current.2XdItH/app/build/test-results/testDebugUnitTest/`.
+
+### Focused Instrumentation
+
+- Device: isolated `Medium_Phone` AVD, serial `emulator-5554`, model `sdk_gphone16k_arm64`, Android 16 / API 36. App package: `com.example.taoyuangutter`.
+- Test scope: `openingSheetBuildsConditionTextFields` (AC-001 crash boundary), `submittingAndCompletingSearchKeepsExpandedSheetHeight`, and `reopeningActiveSearchStartsHalfExpanded` (AC-008 height behavior). Preconditions: booted AVD and test host with local filters; no account or backend request.
+- Procedure: install the debug and Android-test APKs from the clean snapshot to `emulator-5554`, then run `adb -s emulator-5554 shell am instrument -w -e class com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest com.example.taoyuangutter.test/androidx.test.runner.AndroidJUnitRunner`.
+- Result: **PASS — `OK (3 tests)`**. The host constructed the condition fields, the expanded sheet stayed expanded after search submission/result rendering, and reopening active search started half-expanded.
+- ADB is sandbox-blocked for local sockets, so the AVD and explicit-serial ADB commands ran with elevated execution. A separate connected-Gradle attempt selected the attached physical Xperia `XQ-AU52` instead of the expected emulator; it was interrupted immediately after device selection and returned no test results. It may have begun APK installation. No further ADB commands were sent to that physical device. The successful run targeted only `emulator-5554`.
+
+### Acceptance Criteria
+
+| AC | Result | Evidence and remaining limit |
+|---|---|---|
+| AC-001 | NOT VERIFIED | The focused construction case passes and covers the reported field-construction crash. Main-map button/offline behavior and the required visual field/button checks were not exercised. |
+| AC-002 | PASS | Serializer/options/viewport JVM tests pass for selected keys, codes, indexing, and bounds omission. Backend acceptance of filter-only requests and corrected semantics remains unverified. |
+| AC-003 | NOT VERIFIED | Date serialization/label unit coverage passes; picker interaction, Taiwan display, sheet anchoring, and on-device controls were not checked. |
+| AC-004 | PASS | Coordinator and viewport-loader tests pass for retained filters and synchronized local result handling. No live backend response was available. |
+| AC-005 | NOT VERIFIED | Result mapping tests pass, but row typography, dimensions, styling, and end-to-end Inspect return were not visually tested. |
+| AC-006 | NOT VERIFIED | Local coordinator paths are covered by tests; backend error/401 and user-visible Toast/Dialog/login behavior were not exercised. |
+| AC-007 | NOT VERIFIED | Source and local tests cover clear/query state; failed-clear behavior and token-lifetime flow were not tested against a backend/device. |
+| AC-008 | NOT VERIFIED | The two focused sheet-height cases pass on the AVD. The complete criterion also includes section collapse/icons, badge, loading/duplicate submission, scrolling, and upward swipe, which were not exercised in this run. |
+| AC-009 | NOT VERIFIED | Formatter and serialization tests pass; visible field geometry and date picker anchoring were not checked on a device. |
+| AC-010 | NOT VERIFIED | Result retention/mapping unit tests pass; on-device large-list scrolling, map overlay lifecycle, and memory stability remain unverified. |
+
+### CI, Backend, and Regression
+
+- GitHub PR search for the task branch returned no PR. Workflow runs for `e52be14a04b086118a5aa6d30ae61b9a213ed2ae` returned `workflow_runs: []`; combined commit statuses returned `statuses: []`. CI remains NOT VERIFIED.
+- No authenticated test account or redacted backend request/response trace was available. Backend semantics remain NOT VERIFIED.
+- The previous instrumentation-fixture issue `ISS-1124-08` is now independently verified by all three focused cases. No product-behavior failure was observed in this run.
+
+### Final Result
+
+**NOT VERIFIED** — 24 focused JVM tests and all 3 targeted AVD instrumentation cases pass on the clean snapshot for `e52be14a04b086118a5aa6d30ae61b9a213ed2ae`. Full visual/device acceptance, backend integration, and CI evidence remain missing. Keep `next_action: infrastructure`; do not advance to Release.
