@@ -90,3 +90,16 @@
 - Evidence: User correction on 2026-11-25; source review found the Search-handler `STATE_HALF_EXPANDED` call after `onSearchRequested()`. `MapWorkspaceFragment.requestFilterSearch()` activates filters synchronously before launching the query.
 - Implementation: Removed the Search-handler state transition and its now-unused helper. Added instrumentation cases for retaining expanded state after a simulated completed search and reopening active results at half height. App/JVM/instrumentation compilation passes; runtime remains unverified because ADB cannot start.
 - Next action: Verification / run the focused instrumentation cases on Android and confirm AC-008.
+
+## ISS-1124-08 — Search-sheet instrumentation fixture cannot launch
+
+- Task: feat-1124
+- Phase: verification
+- Category: implementation_regression
+- Priority: P2
+- Status: open
+- Impact: The focused Android UI tests stop before opening the search sheet, leaving the filter-sheet launch and height behavior without runtime evidence.
+- Expected: `GutterSearchBottomSheetCrashUiTest` launches its host fragment and executes the focused filter-sheet cases.
+- Evidence: On revision `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`, `:app:connectedDebugAndroidTest` on emulator `emulator-5554` failed at `openingSheetBuildsConditionTextFields`. The runner reports `TestSearchSheetHostFragment must be a public static class` while `MainShellActivity.onCreate()` adds the test fragment. The fixture is declared `private class` in `GutterSearchBottomSheetCrashUiTest.kt:116`; the report is under `/private/tmp/feat1124-verify.DMHd38/app/build/reports/androidTests/connected/debug/`.
+- Implementation: No code changed during Verification. The app's sheet-opening behavior was not reached; this is a test-fixture failure, not evidence of an AC behavior failure.
+- Next action: Debug / correct the instrumentation fixture, then rerun the focused cases.

@@ -52,3 +52,65 @@ Date: 2026-11-25
 ## Final Result
 
 **NOT VERIFIED** — JVM tests, Debug build, and Android test compilation pass on exact revision `f9bd13d17d6ea98972217ca8f31b28d2ecef4b8e`. The AC-008 behavior is confirmed by code review and test compilation, but not runtime execution. Device, backend, and CI evidence remain unavailable.
+
+## Focused Verification Rerun — Iteration 10
+
+Date: 2026-11-25
+
+### Revision and Worktree
+
+- Exact revision under test: `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`.
+- A clean source snapshot was extracted from this commit to `/private/tmp/feat1124-verify.DMHd38`; it used the committed AGP `9.5.1`. The developer worktree's pre-existing `gradle/libs.versions.toml` change (`9.5.2`) was preserved and excluded from the test snapshot.
+- The source/test tree is unchanged from the earlier verified implementation revision `f9bd13d1`; commits between them only update task verification artifacts.
+- A temporary ignored `local.properties` in the snapshot contained `MAPS_API_KEY=verification-placeholder`; no real key was read or copied. Build outputs and Gradle's writable user home stayed under `/private/tmp`.
+
+### Focused Unit Tests
+
+| Check | Command | Result | Evidence |
+|---|---|---|---|
+| Search-related JVM tests | `./gradlew :app:testDebugUnitTest --tests 'com.example.taoyuangutter.api.ScopeSearchFiltersTest' --tests 'com.example.taoyuangutter.map.ScopeMapCoordinatorTest' --tests 'com.example.taoyuangutter.map.ScopeViewportLoaderQueryTest' --tests 'com.example.taoyuangutter.map.GutterSearchOptionsTest' --tests 'com.example.taoyuangutter.map.ScopeViewportBoundsPolicyTest' --tests 'com.example.taoyuangutter.map.GutterSearchResultTest' --tests 'com.example.taoyuangutter.map.GutterSearchDateLabelFormatterTest' --offline --no-daemon --console=plain` | PASS | `BUILD SUCCESSFUL in 1m`; 24 tests, 0 failures, 0 errors, 0 skipped, across 7 classes. XML results are in `/private/tmp/feat1124-verify.DMHd38/app/build/test-results/testDebugUnitTest/`. |
+
+The first sandboxed launch could not create a Gradle lock under the user's existing cache (`Operation not permitted`). The isolated retry initially used an invalid read-only dependency-cache root; correcting it to `/Users/a10362/.gradle/caches` allowed the offline run to complete. No repository source or test files changed during the run.
+
+### Acceptance Criteria and Remaining Evidence
+
+- AC-002 and AC-004 remain PASS for local serialization/coordinator evidence; this rerun passed their focused serializer, viewport-loader, and coordinator tests. Backend interpretation and filter-only request acceptance remain unverified.
+- AC-003 date-label/serialization unit coverage passed; date picker interaction and panel anchoring remain NOT VERIFIED.
+- AC-001, AC-005, AC-006, AC-007, AC-008, AC-009, and AC-010 remain NOT VERIFIED for the outstanding visual, device, backend, or high-volume runtime evidence described above. The instrumentation runtime was not run in this focused unit-test pass.
+- CI remains NOT VERIFIED; no target-revision workflow result is available.
+
+### Final Result
+
+**NOT VERIFIED** — 24 focused JVM tests pass on the clean source snapshot for `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`. Required device/backend evidence and CI remain unavailable, so this result cannot advance to Release. `next_action: infrastructure`.
+
+## Infrastructure Recovery and Instrumentation Rerun — Iteration 11
+
+Date: 2026-11-25
+
+### Revision and Device
+
+- Exact revision under test: `bc6ccaad6e65e722bb7f7cac57c8eed09e3e1997`, from the clean snapshot documented in Iteration 10.
+- Device: serial `emulator-5554`; model `sdk_gphone16k_arm64`; Android 16 / API 36.
+- Sandboxed `adb devices -l` still fails because it cannot install its smartsocket listener (`Operation not permitted`). The same read-only discovery succeeded with elevated execution, so ADB access is available for this verification when run in that scope.
+
+### Focused Instrumentation Result
+
+| Check | Command/source | Result | Evidence and limits |
+|---|---|---|---|
+| Filter-sheet instrumentation class | `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest --offline --no-daemon --console=plain` | FAIL — test fixture | App/test APKs compiled and installed. `openingSheetBuildsConditionTextFields` aborts during `MainShellActivity.onCreate()` because `TestSearchSheetHostFragment` is a private nested class; FragmentManager requires a public static fragment class. The sheet was never opened. The two height cases did not execute. |
+
+Evidence: `/private/tmp/feat1124-verify.DMHd38/app/build/reports/androidTests/connected/debug/com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest.html` and the bounded case logcat under `/private/tmp/feat1124-verify.DMHd38/app/build/outputs/androidTest-results/connected/debug/`. The test source declares the fixture at `app/src/androidTest/java/com/example/taoyuangutter/map/GutterSearchBottomSheetCrashUiTest.kt:116`.
+
+Classification: `implementation` test-fixture failure, recorded as `ISS-1124-08` (P2). This is not evidence that the product behavior violates AC-001 or AC-008; both remain NOT VERIFIED because the test did not reach the search sheet. Verification did not modify the fixture or production code.
+
+### CI and Backend Checks
+
+- GitHub PR search for `GTYang99/TaoYuanGutter` and `head:GTYang99:codex/feat/feat-1124`: no PR found.
+- GitHub Actions workflow runs for this revision: `workflow_runs: []`; combined commit statuses: `statuses: []`. CI remains NOT VERIFIED.
+- No local Postman collection or authenticated backend trace was available. Postman CLI collection listing returned `SecItemCopyMatching failed -50`; no backend request was sent. Filter-only request acceptance and server interpretation remain NOT VERIFIED.
+
+### Routing and Final Result
+
+The ADB sandbox restriction is documented and can be bypassed for test execution with elevated scope. The rerun exposed a repository test-fixture defect, so the verification failure is classified as `implementation` and routes to Debug. AC-001 and AC-008 remain NOT VERIFIED; no product behavior failure was observed. Backend integration and CI evidence are also still unavailable.
+
+**FAIL (test-fixture implementation failure)** — the focused instrumentation run aborts before exercising the sheet. Fix `ISS-1124-08` through Debug, then rerun the focused instrumentation cases. Do not advance to Release.
