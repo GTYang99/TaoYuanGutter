@@ -2,8 +2,8 @@ task:
   id: feat-1124
   type: bugfix
 
-phase: verification
-status: verification_not_verified
+phase: infrastructure
+status: infrastructure_in_progress
 
 knowledge_resolution:
   status: resolved
@@ -54,9 +54,9 @@ release:
   status: pending
 
 blocking:
-  - Full physical-device visual and interaction checks remain unavailable; the focused AVD cases cover only sheet construction and height behavior.
+  - Full physical-device visual and interaction checks remain incomplete; the focused AVD cases cover only sheet construction and height behavior, and a prior connected-Gradle attempt selected XQ-AU52 and may have begun APK installation.
   - Backend request/response evidence for corrected filter codes and filter-only requests is unavailable.
-  - No pull request, workflow run, or commit status exists for the target revision, so CI evidence is unavailable.
+  - No GitHub task branch, pull request, workflow run, or commit status exists. The available workflow omits feat-1124 tests; publishing the current branch to cached origin/main would expose an 891-file diff, and the configured GitLab remote is unreachable.
 debug:
   status: completed
   issue_id: ISS-1124-08

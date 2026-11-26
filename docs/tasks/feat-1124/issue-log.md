@@ -105,3 +105,15 @@
 - Fix plan: Remove `private`, retain the nested non-`inner` class and public no-argument constructor, and rerun the focused instrumentation class on the emulator. No production code is in scope.
 - Resolution: Made the nested host Fragment public and retained its static nested form/no-argument constructor. The focused instrumentation class passed all three cases on the Medium_Phone API 36 emulator.
 - Next action: None for the test-fixture defect; full AC-001/AC-008 visual and interaction coverage remains subject to the Verification plan.
+
+## ISS-1124-09 — CI cannot provide feat-1124 validation evidence
+
+- Task: feat-1124
+- Phase: infrastructure
+- Category: environment
+- Priority: P2
+- Status: open
+- Impact: The CI gate has no run/status for the committed task revision, and the available GitHub workflow does not select feat-1124 JVM tests.
+- Evidence: GitHub branch and PR searches return no task branch or PR; workflow/status lookups return no runs or statuses. `.github/workflows/android-ci.yml` selects five unrelated photo-upload/version test classes. The local task branch has no upstream and is 861 commits ahead of cached `origin/main` (891 files in the diff), so publishing it there would expose unrelated history. The configured GitLab remote's read-only lookup cannot connect, and no `.gitlab-ci.yml` exists.
+- Resolution: Not resolved. No remote branch was pushed or CI workflow changed; those actions would either publish a broad diff or alter CI selection beyond the approved task plan.
+- Next action: Infrastructure / establish the authoritative reachable CI remote and a task-scoped branch/workflow, then run CI for the committed feat-1124 revision.
