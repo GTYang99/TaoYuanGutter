@@ -85,6 +85,7 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
             draft = ScopeSearchFilters.EMPTY
             buildConditionFields()
             host.onClearRequested()
+            renderDraftFilters(host.currentDraftFilters())
         }
         binding.btnGutterSearchSearch.setOnClickListener {
             draft = draft.normalized()
