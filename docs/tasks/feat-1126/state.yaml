@@ -3,7 +3,7 @@ task:
   type: feature
 
 phase: verification
-status: verification_not_verified
+status: verification_failed
 
 knowledge_resolution:
   status: resolved
@@ -40,25 +40,27 @@ git:
   status: committed
 
 verification:
-  result: not_verified
-  category: null
-  failed_acceptance_criteria: []
+  result: fail
+  category: implementation
+  failed_acceptance_criteria:
+    - AC-006
   not_verified_acceptance_criteria:
     - AC-001
     - AC-002
     - AC-003
     - AC-004
     - AC-005
-    - AC-006
     - AC-007
     - AC-008
 
 ci:
-  build: pending
-  test: pending
+  build: not_verified
+  test: not_verified
 
 release:
   status: pending
 
-blocking: []
-next_action: verification
+blocking:
+  - ISS-1126-007 - Clear leaves the search selector empty or restores stale non-district fields because the final cleared draft is not rebound.
+  - Combined production UI, backend integration, and hosted CI evidence remain incomplete on revision 89b2ef08.
+next_action: debug

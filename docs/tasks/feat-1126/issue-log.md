@@ -1,5 +1,28 @@
 # Issue Log
 
+## ISS-1126-007
+
+- Category: implementation_regression
+- Verification category: implementation
+- Priority: P2
+- Status: open
+- Phase: verification
+- Title: Clear does not rebind the final cleared draft and canonical districts.
+- Acceptance criteria: AC-006.
+- Revision: `89b2ef08e577867bb859dc0cfb8a49bbf1e6bdbb`.
+- Evidence type: deterministic source/control-flow review; no new emulator reproduction was performed in this round.
+- Reproduction A: Open the search sheet while all 13 districts are selected, press Clear, and complete the bounded reload successfully. Open the district dialog without closing/reopening the sheet.
+- Expected A: All 13 rows remain selected and both controls show that same selection.
+- Actual source path A: `GutterSearchBottomSheet.kt:84-87` replaces its draft with EMPTY and builds the choice field with zero town codes. `MapWorkspaceFragment.kt:763-776` skips the rebind when the canonical selection is already all districts. `onClearRequested` clears the host draft and starts the query without rendering that final draft. Successful result/loading callbacks update results only, so the district summary remains 不限 and the reopened district dialog starts unchecked while the layer state remains all-selected.
+- Reproduction B: Select a subset of districts, enter SPI_NUM, press Clear, and complete the reload successfully.
+- Expected B: All districts selected and SPI_NUM/other criteria visibly cleared.
+- Actual source path B: The district change rebinds `draftSearchFilters` before `onClearRequested` resets it to EMPTY. This restores the previous SPI_NUM into the sheet, and the later EMPTY assignment has no rebind. A following Search publishes the old visible value again.
+- Source references: `GutterSearchBottomSheet.kt:84-87,143-149,171-173,306-314,364-370`; `MapWorkspaceFragment.kt:759-776,803-806,914-925,2404-2407,2439-2452`.
+- Impact: Clear can leave the visible search criteria inconsistent with canonical selection and the unfiltered query; a subsequent Search can reapply a criterion the user cleared.
+- Coverage gap: The focused UI test host implements `onClearRequested()` as a no-op; none of the 31 selected JVM tests exercises the production sheet/host Clear rebind.
+- Resolution: Pending Debug evidence, approved fix plan, implementation, and re-verification. Verification changed no production code or tests.
+- Next action: debug.
+
 ## ISS-1126-001
 
 - Category: requirement_gap

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taoyuangutter.map.DistrictSelectionStateTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T05:34:53.941Z" hostname="10362-P10333.local" time="0.0">
+  <properties/>
+  <testcase name="mapsZeroPartialAndAllSelectionToThreeStates" classname="com.example.taoyuangutter.map.DistrictSelectionStateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
