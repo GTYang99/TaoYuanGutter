@@ -1,5 +1,34 @@
 # Fix Plan — Search Sheet Selection and Expansion
 
+## Verification Failure Follow-up — ISS-1126-007 / AC-006
+
+### Minimum Scope
+
+- Establish one final Clear draft in `MapWorkspaceFragment` after restoring all 13 canonical districts and clearing every non-district criterion. After the callback returns, make `GutterSearchBottomSheet` read `currentDraftFilters()` and render that final state through its existing render-only method.
+- Do not rely on `onDistrictNamesChanged()` to render, since that method intentionally does nothing when selection is unchanged. The sheet's final render must follow the callback for both unchanged and changed district sets.
+- Keep the single existing `requestFilterSearch(ScopeSearchFilters.EMPTY, isClear = true)` bounded reload. Do not publish the rendered draft back as a new search or duplicate the request.
+- Preserve existing failed-reload behavior: both controls retain all 13 selected districts and cleared criteria while previous map/list/count remain visible.
+
+### Regression Coverage
+
+1. Clear while all 13 districts are already selected; verify the sheet selector still shows all 13 after the clear action and after request completion.
+2. Apply/select a partial district set and a non-district criterion such as SPI_NUM, then Clear; verify all 13 districts are selected, every non-district field is empty, and exactly one bounded unfiltered request is made.
+3. Exercise reload failure and assert the final cleared controls remain visible while previous results/count are retained.
+4. Run focused UI/host coverage plus the relevant JVM tests and Debug build; record backend and hosted CI limitations separately.
+
+### Guardrails
+
+- Change only the Clear state handoff and its focused tests.
+- Do not change the approved Clear request semantics, API contract, or applied-filter behavior.
+- Do not claim AC-006 fixed until production-path behavior is exercised; then commit the implementation and evidence before independent Verification.
+
+### Execution Result — 2026-11-30
+
+- Implemented post-callback final draft rendering in `GutterSearchBottomSheet`; the host Clear callback and single bounded reload semantics remain unchanged.
+- Added emulator coverage for Clear from already-all and partial district selections, checking selected count, cleared text fields, empty request filters, and one reload callback.
+- Focused UI class: PASS, 8/8 on Medium_Phone (AVD), Android 16 / API 36. Full Debug JVM unit tests: PASS. Connected task built the Debug APK and compiled Android test Kotlin sources.
+- Fix commit: `1f5b1d9f8b9d8e978654ea53654da435296e49bf`. Ready for independent Verification; combined backend and hosted CI evidence remain open.
+
 ## Scope
 
 - Resolve ISS-1126-004, ISS-1126-005, and ISS-1126-006 only.

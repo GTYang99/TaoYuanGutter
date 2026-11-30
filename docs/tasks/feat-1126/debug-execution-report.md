@@ -1,5 +1,19 @@
 # Debug Fix Execution Report
 
+## Current Debug Round — ISS-1126-007 (2026-11-30)
+
+- Reviewed Verification report and evidence, AC-006, Clear callbacks in `GutterSearchBottomSheet.kt` and `MapWorkspaceFragment.kt`, and the existing render/reload state paths.
+- Root cause identified: final host Clear state is not unconditionally rendered into the open sheet. The existing render is conditional on a district change and precedes the host's final EMPTY draft assignment.
+- Source/control-flow evidence only. No production Clear emulator repro or new test was run in this debug-analysis round; runtime confirmation is NOT VERIFIED and belongs to the implementation and Developer Validation step.
+- No production or test code was changed. The minimum correction and regression cases are in `fix-plan.md`.
+- Debug handoff: `phase: debug`, `status: debug_complete`, `next_action: implementation_debug`.
+
+### Implementation and Validation Follow-up
+
+- Implemented the fix in commit `1f5b1d9f8b9d8e978654ea53654da435296e49bf`: after `onClearRequested()` returns, the search sheet renders the host's final `currentDraftFilters()` snapshot.
+- Added emulator regression coverage for already-all and partial-selection Clear flows. The complete focused UI class passed 8/8, and `:app:testDebugUnitTest` passed. The connected task also built the Debug APK and compiled Android test Kotlin sources.
+- Independent Verification is required on the committed fix revision.
+
 ## Revision
 
 - Branch: `codex/feat/feat-1126`.

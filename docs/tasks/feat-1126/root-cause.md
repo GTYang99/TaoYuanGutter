@@ -1,5 +1,39 @@
 # Root Cause — Search Sheet Selection and Expansion Behavior
 
+## Verification Failure — ISS-1126-007 (2026-11-30)
+
+### Scope and Evidence
+
+- Task: feat-1126, verification revision `89b2ef08e577867bb859dc0cfb8a49bbf1e6bdbb`.
+- Failed acceptance criterion: AC-006 (Clear behavior).
+- Evidence: independent Verification source/control-flow review recorded in `verification.md` and `evidence/verification-20261130-89b2ef08/review-evidence.md`. No runtime Clear reproduction was performed, so the concrete visible outcome is a deterministic source-path diagnosis, not a claimed emulator observation.
+
+### Root Cause
+
+The Clear flow has two independently owned filter snapshots: the sheet's local `draft` and the map host's `draftSearchFilters`. `GutterSearchBottomSheet` first assigns `ScopeSearchFilters.EMPTY` to its local draft and rebuilds its condition fields, then calls `host.onClearRequested()`. The host updates the canonical district selection to all 13, sets its own draft to EMPTY, and starts the bounded unfiltered request, but it does not unconditionally render that final draft back into the sheet.
+
+The apparent rebind is nested in `MapWorkspaceFragment.onDistrictNamesChanged()`, and runs only when the canonical district set changes. Therefore:
+
+1. If all 13 districts were already selected, Clear's district update is a no-op. The sheet receives no host rebind, leaving its locally cleared town-code selection visible as zero districts even though the canonical layer selection remains all 13.
+2. If a subset was selected, the district update runs and renders `draftSearchFilters` before `onClearRequested()` replaces the host draft with EMPTY. That intermediate host draft can still contain the previous non-district criteria (for example SPI_NUM), so it can repopulate the sheet with values that Clear should remove. The subsequent EMPTY assignment is not rendered back to the sheet.
+
+The request path itself submits `ScopeSearchFilters.EMPTY` with `isClear = true`; the defect is the missing final sheet-state reconciliation after Clear, caused by making UI binding an incidental side effect of a district-change callback. It violates AC-006's requirement that both controls show all 13 districts and all other criteria are cleared.
+
+### Affected Code and Risk
+
+- `GutterSearchBottomSheet.kt`: Clear listener clears the local draft and rebuilds controls before notifying the host.
+- `MapWorkspaceFragment.kt`: `onDistrictNamesChanged()` renders the draft only when districts actually change; `onClearRequested()` changes host draft after that callback and sends no final render.
+- Regression risk: an indiscriminate rebind could trigger generic draft callbacks or alter current query/result state. The correction should read the host's final draft after the clear callback and use the existing render-only path, without publishing a draft or issuing another request.
+
+### Classification
+
+- Issue: ISS-1126-007.
+- Category: `implementation_regression`; Verification category `implementation`.
+- Priority: P2.
+- Routing: `debug` then `implementation_debug`, followed by Developer Validation and independent Verification.
+- The 31 selected JVM tests passing does not cover the production Clear host interaction. Hosted CI, backend integration, and combined AC evidence remain separate NOT VERIFIED items and are not root causes of this AC-006 failure.
+- Follow-up: the production sheet now re-reads and renders the host snapshot after the Clear callback. Both already-all and partial-selection UI fixture cases pass on Android 16; the complete focused UI class passes 8/8. The fixture models the host's state transition, so full map/backend integration and independent Verification remain separate gates.
+
 ## Scope and Evidence
 
 - Task: feat-1126, committed implementation `3a322af141c8a2fc2564875f1cd553efcd6dd03c`.

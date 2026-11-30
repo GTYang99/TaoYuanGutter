@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: verification
-status: verification_failed
+phase: implementation
+status: implementation_complete
 
 knowledge_resolution:
   status: resolved
@@ -18,12 +18,14 @@ plan_review:
 
 implementation:
   status: completed
+  mode: debug_fix
 
 validation:
   status: completed
   unit_tests: passed
   debug_build: passed
   android_test_compile: passed
+  ui_tests: passed
 
 debug:
   status: completed
@@ -33,10 +35,11 @@ debug:
     - ISS-1126-004
     - ISS-1126-005
     - ISS-1126-006
+    - ISS-1126-007
 
 git:
   branch: codex/feat/feat-1126
-  commit: 2b1adde2b46282c76ab402c9558d896c34dfc2ab
+  commit: 1f5b1d9f8b9d8e978654ea53654da435296e49bf
   status: committed
 
 verification:
@@ -61,6 +64,5 @@ release:
   status: pending
 
 blocking:
-  - ISS-1126-007 - Clear leaves the search selector empty or restores stale non-district fields because the final cleared draft is not rebound.
-  - Combined production UI, backend integration, and hosted CI evidence remain incomplete on revision 89b2ef08.
-next_action: debug
+  - Combined task verification, backend integration, and hosted CI evidence remain incomplete after the fix revision.
+next_action: verification

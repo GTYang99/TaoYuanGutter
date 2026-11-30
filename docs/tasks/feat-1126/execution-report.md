@@ -1,5 +1,24 @@
 # Implementation and Developer Validation Report
 
+## Debug Fix — ISS-1126-007 / AC-006 (2026-11-30)
+
+- Commit: `1f5b1d9f8b9d8e978654ea53654da435296e49bf` (`fix(feat-1126): rebind search filters after clear`).
+- `GutterSearchBottomSheet` now invokes the host Clear callback, then reads `currentDraftFilters()` and renders the final host state through `renderDraftFilters()`. This render-only handoff runs even when all districts were already selected and the district-change callback made no update. It also replaces intermediate stale non-district fields in the partial-selection path. The existing single Clear request remains unchanged.
+- Added UI cases for Clear from already-all and partial district selections; both assert all 13 districts, cleared text criteria, empty request filters, and one reload. Espresso taps explicitly target the bottom-sheet dialog root.
+
+### Validation
+
+| Command / check | Result |
+|---|---|
+| `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest` | PASS, 8/8 on Medium_Phone (AVD), Android 16 / API 36; includes both Clear cases. |
+| `./gradlew :app:testDebugUnitTest` | PASS. |
+| Debug APK build and `compileDebugAndroidTestKotlin` | PASS as part of the connected Android test task. APK: `app/build/outputs/apk/debug/app-debug.apk`. |
+| `git diff --check` | PASS. |
+| Hosted CI and backend integration | NOT VERIFIED; unchanged from prior Verification limitations. |
+
+- An earlier full-class run failed because Espresso searched the activity root for bottom-sheet controls. The affected button interactions were scoped to the dialog root; the complete class then passed. No production failure was found in that run.
+- Package: `com.example.taoyuangutter`; branch: `codex/feat/feat-1126`.
+
 ## Baseline and Integration
 
 - Task branch: `codex/feat/feat-1126`.

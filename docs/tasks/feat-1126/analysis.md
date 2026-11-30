@@ -1,5 +1,15 @@
 # Repository Analysis
 
+## Verification Failure Analysis — 2026-11-30
+
+Independent Verification on `89b2ef08e577867bb859dc0cfb8a49bbf1e6bdbb` passed 31 focused JVM tests but failed AC-006 by source review, creating ISS-1126-007. The failure is in production Clear UI state reconciliation, not in the bounded-query selection: the host sends an empty applied filter request as intended, but the sheet's local draft is not guaranteed to receive the final cleared host draft.
+
+The Clear button rebuilds sheet fields immediately after clearing its local draft. The host then restores the canonical district set to all 13 and sets its own draft to EMPTY. Rendering is currently coupled to an actual district-set change and occurs before the host draft is finally emptied. This produces two distinct stale-state branches: with all districts already selected, no rebind occurs and the sheet can remain at zero selected districts; from a partial selection, the intermediate rebind can restore old non-district criteria before the host assigns EMPTY without rendering it. Both branches come from the same ordering/ownership flaw: final sheet rendering depends on an optional district-change callback rather than the completed Clear operation.
+
+The correction is to let the Clear button callback finish establishing the final host state and starting the existing unfiltered bounded reload once, then have the sheet read `currentDraftFilters()` and render it through the non-publishing path. This works whether district selection changed or not and keeps selected districts projected from canonical state while other criteria are empty. Preserve the existing failure rollback/result-retention behavior. Add regression coverage for Clear from both already-all and partial district selection, including clearing a non-district criterion and verifying both visible controls.
+
+The verification round did not run a Clear emulator reproduction. Follow-up implementation adds UI tests that exercise the production sheet Clear callback and re-render path with a host fixture reproducing both canonical-selection transitions; both pass on Android 16. This confirms the sheet handoff but does not replace combined MapWorkspace/backend integration evidence. Other AC entries and CI/backend evidence remain NOT VERIFIED independently.
+
 ## Follow-up Regression Analysis — 2026-11-26
 
 The user reported three UI defects after feat-1126 implementation:
