@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: verification
-status: verification_not_verified
+phase: investigation
+status: blocked
 
 knowledge_resolution:
   status: resolved
@@ -65,6 +65,6 @@ release:
   status: pending
 
 blocking:
-  - ISS-1126-009 - MainActivity map-host camera-idle prerequisite timed out twice; cause unknown and requires investigation before concluding AC-003/AC-008.
+  - ISS-1126-009 - Cause remains unknown: no contemporaneous Maps authorization/DNS diagnostics for the failed process, and the single retry is exhausted; see investigation.md.
   - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on revision 5cc03f93.
 next_action: investigation

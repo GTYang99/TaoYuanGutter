@@ -40,6 +40,7 @@
 - Classification: unknown. The latch failure alone does not distinguish production camera behavior, test listener coordination, or environment. Do not route it automatically to an implementation patch or lower the existing timeout/visual assertion.
 - Resolution: Pending Investigation; no third attempt, broader device exploration, or test-source modification was performed.
 - Evidence review: camera-idle wait timed out twice before map-loaded/color assertions; current logs do not distinguish product, listener coordination, or emulator cause. No root cause can be claimed yet.
+- Investigation (2026-12-01): remains `unknown`. The failed run used existing local Maps configuration but lacks contemporaneous SDK authorization/DNS logs. A later emulator sample could not resolve `maps.google.com`, but was not synchronized with the test. A prior identical failure with a placeholder key is a competing hypothesis only. Fresh ADB diagnostics were unavailable because the local daemon could not bind its socket (`Operation not permitted`); the one test retry is already exhausted. Exact evidence blocker and hypotheses: `investigation.md`.
 - Next action: investigation.
 
 ## ISS-1126-007
