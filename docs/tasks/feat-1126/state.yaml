@@ -46,9 +46,10 @@ git:
 verification:
   result: not_verified
   category: unknown
-  fixed_revision: b8f129dc
+  fixed_revision: c870659d763a18d05c332f6e9755898e515ca8cc
   manual_check: user_reported_pass
-  map_host_case: passed
+  map_host_case: passed_on_source_identical_b8f129dc
+  unit_tests: passed_8_of_8
   failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
     - AC-001
@@ -68,5 +69,5 @@ release:
   status: pending
 
 blocking:
-  - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on revision 5cc03f93.
+  - Production cross-sheet, restart, Clear failure retention, backend integration, combined regression, and hosted CI evidence remain incomplete on current revision c870659d763a18d05c332f6e9755898e515ca8cc.
 next_action: verification

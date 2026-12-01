@@ -1,5 +1,27 @@
 # Verification Report
 
+## Focused Round — 2026-12-01, Current Revision
+
+**Round result: NOT VERIFIED for feat-1126 as a whole; no new defect found in the reviewed change.** Fixed revision `c870659d763a18d05c332f6e9755898e515ca8cc`, branch `codex/feat/feat-1126`, worktree clean at intake. The commit since the prior map-host pass changes task documentation and evidence only; `git diff b8f129dc..HEAD -- app/` is empty. Tests ran from an immutable archive with 1,060 tracked blob hashes checked and zero mismatches.
+
+- Focused JVM selection: `GutterSearchOptionsTest` and `ScopeSearchFiltersTest` — PASS, 8/8, zero failures/errors/skips (`BUILD SUCCESSFUL in 34s`). XML and integrity evidence: [current round](evidence/reverification-20261201-c870659d/).
+- No emulator case was rerun in this compact round. The MainActivity camera/render case passed 1/1 on `b8f129dc`; the app source and Android test source are unchanged through `c870659d`, so that result remains applicable to the same executable code.
+- User-reported manual map check remains PASS. Hosted CI has no PASS evidence in the current task record and remains NOT VERIFIED.
+- No production or test source changed. No new implementation failure or regression was found in this round.
+
+| Acceptance criterion | Result | Remaining evidence |
+|---|---|---|
+| AC-001 | NOT VERIFIED | Production cross-sheet all/partial/zero synchronization and no-request behavior are not covered by these two JVM suites. |
+| AC-002 | NOT VERIFIED | Unit mapping tests exist, but production Search submission and backend trace remain missing. |
+| AC-003 | NOT VERIFIED | MainActivity polygon snapshot passed on source-identical `b8f129dc`; end-to-end full/partial/zero district rendering is still incomplete. |
+| AC-004 | NOT VERIFIED | These suites do not verify production request bounds behavior or backend requests. |
+| AC-005 | NOT VERIFIED | Production sheet recreation and process-restart selection persistence were not tested. |
+| AC-006 | NOT VERIFIED | Focused Clear sheet handoff passed previously; real bounded reload and failed-reload map/list/count retention remain untested. |
+| AC-007 | NOT VERIFIED | Production zero-selection request and in-flight/error preservation remain untested. |
+| AC-008 | NOT VERIFIED | Merge provenance and focused subcases are recorded, but the complete combined regression gate and hosted CI are not verified. |
+
+Resulting state: `phase: verification`, `status: verification_not_verified`, `next_action: verification`.
+
 ## Focused Re-verification — 2026-12-01, ISS-1126-009
 
 **Focused result: PASS; overall feat-1126 remains NOT VERIFIED.** The user reports the manual map check completed without errors. The original MainActivity map-host case also passed once on fixed revision `b8f129dc75b4b458a7b36c45ef0a079a383dfb0d`; the earlier timeout was not reproduced. Its historical cause remains unknown.

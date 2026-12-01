@@ -1,0 +1,35 @@
+{
+  "fixed_revision": "c870659d763a18d05c332f6e9755898e515ca8cc",
+  "branch": "codex/feat/feat-1126",
+  "snapshot": "immutable git archive at fixed revision",
+  "command": "./gradlew --offline --no-daemon :app:testDebugUnitTest --tests 'com.example.taoyuangutter.map.GutterSearchOptionsTest' --tests 'com.example.taoyuangutter.api.ScopeSearchFiltersTest'",
+  "unit_tests": {
+    "suites": [
+      {
+        "suite": "com.example.taoyuangutter.api.ScopeSearchFiltersTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.example.taoyuangutter.map.GutterSearchOptionsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android_source_diff_since_map_rerun_b8f129dc": [],
+  "snapshot_integrity": {
+    "tracked_blobs_checked": 1060,
+    "mismatches": 0,
+    "mismatch_paths": []
+  },
+  "build": "BUILD SUCCESSFUL in 34s"
+}
