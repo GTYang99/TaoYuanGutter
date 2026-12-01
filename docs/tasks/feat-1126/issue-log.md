@@ -5,8 +5,8 @@
 - Category: implementation_regression
 - Verification category: implementation
 - Priority: P2
-- Status: resolved
-- Phase: implementation
+- Status: closed
+- Phase: verification
 - Title: Unconfirmed district-dialog dismissal overwrites the visible draft with a stale opening selection.
 - Acceptance criteria: AC-001; approved plan step 5 requires a later external selection revision to win over dialog dismissal.
 - Revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`.
@@ -17,10 +17,11 @@
 - Impact: The two controls display different district selections after a stale dialog closes. The new external selection remains canonical; no claim is made that this dismissal changes submitted API parameters.
 - Coverage gap: The focused UI fixture at `GutterSearchBottomSheetCrashUiTest.kt:318` ignores `expectedRevision`, so its ordinary Cancel case cannot verify rejection of stale rollback or the final rendered selection after rejection.
 - Evidence: `evidence/verification-20261201-c6ce41ad/review-evidence.md`, source trace and committed line references.
-- Resolution: After guarded host rollback, the sheet now re-reads `currentDistrictNames()` and updates its local town-code selection from that canonical state. Fix revision `50e78f1b65e034abf94b453fab1e12858e6abe80`; revision-aware stale-dismissal test and full search-sheet UI suite pass. Independent Verification remains required.
+- Resolution: After guarded host rollback, the sheet now re-reads `currentDistrictNames()` and updates its local town-code selection from that canonical state. Fix revision `50e78f1b65e034abf94b453fab1e12858e6abe80`.
+- Independent Verification — 2026-12-01 on `5cc03f932bebdc011d78a75a3640333a957f4c7f`: the revision-aware stale-dismissal emulator case passed 1/1 and asserted canonical state, visible summary, and the next dialog's checked count. ISS-1126-008 is closed at this scope; full AC-001 remains NOT VERIFIED pending combined cross-sheet coverage.
 - Root cause: host rejects stale rollback correctly, but the dismiss callback unconditionally restores the old opening district snapshot into its local draft and rebuilds fields. This leaves sheet state A while host/layer state remains newer B.
 - Minimum fix: after the guarded restore call, re-read `currentDistrictNames()` and set local `townCodes` from the host's current selection before rebuilding. Add a revision-aware fixture and stale-dismissal regression test; preserve ordinary rollback when no newer update exists.
-- Next action: verification.
+- Next action: investigation.
 
 ## ISS-1126-009
 

@@ -1,0 +1,25 @@
+{
+  "revision": "5cc03f932bebdc011d78a75a3640333a957f4c7f",
+  "jvm": {
+    "suites": 2,
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android_ui": {
+    "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+    "case": "staleDistrictDialogDismissalKeepsNewerExternalSelectionVisible",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "device": "emulator-5554 / Medium_Phone / Android 16 API 36"
+  },
+  "build": "BUILD SUCCESSFUL in 1m 16s",
+  "snapshot_integrity": {
+    "revision": "5cc03f932bebdc011d78a75a3640333a957f4c7f",
+    "tracked_files": 1049,
+    "mismatches": []
+  }
+}

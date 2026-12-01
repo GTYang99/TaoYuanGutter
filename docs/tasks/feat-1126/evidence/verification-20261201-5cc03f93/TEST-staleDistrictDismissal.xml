@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="1" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-01T02:35:59" hostname="localhost">
+  <testsuite name="com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest" tests="1" failures="0" errors="0" skipped="0" time="3.072" timestamp="2026-12-01T02:35:59" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5554" />
+    </properties>
+    <testcase name="staleDistrictDialogDismissalKeepsNewerExternalSelectionVisible" classname="com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest" time="3.072" />
+  </testsuite>
+</testsuites>

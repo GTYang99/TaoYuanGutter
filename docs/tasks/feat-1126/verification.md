@@ -1,6 +1,32 @@
 # Verification Report
 
-## Current Round — 2026-12-01
+## Current Round — 2026-12-01, ISS-1126-008 Re-Verification
+
+**Result: NOT VERIFIED for feat-1126 as a whole.** The stale-dialog fix passes its focused emulator case and 8 related JVM tests pass. Full AC-001 cross-sheet behavior and other task gates remain unverified; ISS-1126-009 still routes to Investigation.
+
+- Fixed commit: `5cc03f932bebdc011d78a75a3640333a957f4c7f` on `codex/feat/feat-1126`; clean worktree at intake. Tested from an immutable `git archive` snapshot. All 1,049 tracked blob hashes matched after testing.
+- JVM: `:app:testDebugUnitTest --tests 'com.example.taoyuangutter.map.GutterSearchOptionsTest' --tests 'com.example.taoyuangutter.api.ScopeSearchFiltersTest'`; 8 tests, 0 failures/errors/skips.
+- Emulator: `emulator-5554`, Medium_Phone, Android 16/API 36. The stale-dismissal test passed 1/1. It confirms an external selection survives an old dialog's Cancel, the sheet summary shows it, and the next dialog checks exactly that district. The command built Debug/test APKs; `BUILD SUCCESSFUL in 1m 16s`.
+- Evidence: [test evidence](evidence/verification-20261201-5cc03f93/).
+
+| AC | Result | Reason |
+|---|---|---|
+| AC-001 | NOT VERIFIED | ISS-1126-008's stale-dismissal case now passes. Combined layer/search synchronization and no-request behavior across all/partial/zero states were not executed. |
+| AC-002 | NOT VERIFIED | Serialization component tests pass; combined Search submission and backend trace remain untested. |
+| AC-003 | NOT VERIFIED | Current combined polygon rendering remains unverified; prior map-host camera-idle case is unresolved under ISS-1126-009. |
+| AC-004 | NOT VERIFIED | Small unit selection did not include viewport policy or the backend integration check. |
+| AC-005 | NOT VERIFIED | Production sheet recreation and process restart were not tested. |
+| AC-006 | NOT VERIFIED | Prior round verified the focused Clear sheet handoff; real reload failure and retained map/list/count remain untested. |
+| AC-007 | NOT VERIFIED | Zero-selection production request and in-flight draft behavior were not exercised in this round. |
+| AC-008 | NOT VERIFIED | Merge/source evidence remains; combined regression, unresolved map-host investigation, and hosted CI are incomplete. |
+
+- ISS-1126-008 is closed at its reported scope by focused UI evidence. No implementation failure was found in this subcase.
+- ISS-1126-009 remains `unknown`; route to `investigation`. No CI query or other broader testing was done in this compact round.
+- Resulting state: `phase: verification`, `status: verification_not_verified`, `next_action: investigation`.
+
+---
+
+## Historical Round — 2026-12-01, Before ISS-1126-008 Fix
 
 **Final result: FAIL.** The original Clear sheet-state defect ISS-1126-007 passes independent focused verification. A new source-proven stale-dialog display defect, ISS-1126-008, fails AC-001. A separate map-host case fails its camera-idle prerequisite twice; its cause remains unknown (ISS-1126-009), so the affected rendering evidence is NOT VERIFIED.
 

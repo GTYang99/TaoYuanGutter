@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: implementation
-status: implementation_complete
+phase: verification
+status: verification_not_verified
 
 knowledge_resolution:
   status: resolved
@@ -44,11 +44,11 @@ git:
   status: committed
 
 verification:
-  result: fail
-  category: implementation
-  failed_acceptance_criteria:
-    - AC-001
+  result: not_verified
+  category: unknown
+  failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
+    - AC-001
     - AC-002
     - AC-003
     - AC-004
@@ -66,5 +66,5 @@ release:
 
 blocking:
   - ISS-1126-009 - MainActivity map-host camera-idle prerequisite timed out twice; cause unknown and requires investigation before concluding AC-003/AC-008.
-  - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on the re-implementation revision.
-next_action: verification
+  - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on revision 5cc03f93.
+next_action: investigation
