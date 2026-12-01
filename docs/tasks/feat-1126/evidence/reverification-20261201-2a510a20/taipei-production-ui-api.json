@@ -1,0 +1,67 @@
+{
+  "task": "feat-1126",
+  "fixed_revision": "2a510a20886b01916592d27630a2eae958b2d4b2",
+  "device": {
+    "serial": "emulator-5554",
+    "model": "sdk_gphone16k_arm64",
+    "android": "16 / API 36",
+    "package": "com.example.taoyuangutter"
+  },
+  "api_target": "TAIPEI",
+  "host": "taipei.srgeo.com.tw",
+  "scope": "Read-only scopeSearch GETs; user explicitly directed Taipei testing. No credentials or response bodies recorded.",
+  "cases": [
+    {
+      "case": "partial_search",
+      "districts": ["桃園區", "中壢區"],
+      "town_codes": ["3201", "3202"],
+      "bounds_present": [],
+      "http_status": 200
+    },
+    {
+      "case": "all_district_search",
+      "town_codes": ["3201", "3211", "3212", "3213", "3202", "3203", "3204", "3205", "3206", "3207", "3208", "3209", "3210"],
+      "unique_town_code_count": 13,
+      "bounds_present": [],
+      "http_status": 200
+    },
+    {
+      "case": "zero_district_search_no_other_filters",
+      "town_codes": [],
+      "bounds_present": ["minLat", "maxLat", "minLng", "maxLng"],
+      "http_status": 200
+    },
+    {
+      "case": "zero_district_search_with_other_filter",
+      "town_codes": [],
+      "other_filters": {"IS_SILT": "0"},
+      "bounds_present": [],
+      "http_status": 200
+    },
+    {
+      "case": "clear_success",
+      "town_codes": [],
+      "bounds_present": ["minLat", "maxLat", "minLng", "maxLng"],
+      "http_status": 200,
+      "ui_after": "All 13 districts selected; all other search criteria unlimited."
+    },
+    {
+      "case": "clear_network_failure",
+      "town_codes": [],
+      "bounds_present": ["minLat", "maxLat", "minLng", "maxLng"],
+      "result": "UnknownHostException after emulator Wi-Fi was temporarily disabled",
+      "ui_after": {
+        "search_district_rows_checked": "13/13",
+        "layer_district_rows_checked": "13/13",
+        "search_criteria": "all unlimited",
+        "result_count_before_and_after": 10221
+      },
+      "wifi_restored": true
+    }
+  ],
+  "cross_sheet_sync": {
+    "steps": "Selected 桃園區 in Search; Layers showed only 桃園區. Added 中壢區 in Layers; reopened Search showed 桃園區 and 中壢區.",
+    "scope_search_request_count_during_selection": "unchanged at 4"
+  },
+  "privacy": "Authorization headers, tokens, response bodies, coordinates, and account data were not retained."
+}

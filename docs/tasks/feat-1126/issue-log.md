@@ -1,5 +1,20 @@
 # Issue Log
 
+## ISS-1126-010
+
+- Category: environment
+- Verification category: environment
+- Priority: P1
+- Status: resolved
+- Phase: verification
+- Title: Authenticated scopeSearch access and response evidence were unavailable.
+- Acceptance criteria: AC-001, AC-002, AC-004, AC-005, AC-006, AC-007, AC-008.
+- Fixed code revision: `2a510a20886b01916592d27630a2eae958b2d4b2`.
+- Evidence: The user explicitly directed `使用 taipei 測試`. On the fixed revision, redacted Taipei scopeSearch requests returned HTTP 200 for full, partial, zero-district, filter-only, and Clear success cases. One Clear failure was induced by temporarily disabling emulator Wi-Fi; the UI retained all 13 selections and the existing result count. No token, header, response body, or coordinates were retained. See `evidence/reverification-20261201-2a510a20/taipei-production-ui-api.json`.
+- Impact: This infrastructure access blocker no longer prevents the focused request and Clear checks. AC-001, AC-003, AC-005, and AC-007 still lack complete acceptance evidence; this issue resolution does not convert them to PASS.
+- Resolution: Taipei target access and successful/error request evidence were obtained under the user's direction. Wi-Fi was restored and the task returned to Verification.
+- Next action: verification; complete the remaining acceptance evidence on the same fixed code revision.
+
 ## ISS-1126-008
 
 - Category: implementation_regression

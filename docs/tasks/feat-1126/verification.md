@@ -1,5 +1,45 @@
 # Verification Report
 
+## Taipei-target UI/API Re-verification — 2026-12-01
+
+**Overall result: NOT VERIFIED; do not advance to Release.** Executed on fixed code revision `2a510a20886b01916592d27630a2eae958b2d4b2`; source files are unchanged. The user explicitly directed testing against Taipei. Only read-only authenticated `scopeSearch` GET requests were made; no credentials or response bodies were retained. Redacted case evidence: [Taipei UI/API summary](evidence/reverification-20261201-2a510a20/taipei-production-ui-api.json).
+
+| AC | Result | Evidence and remaining gap |
+|---|---|---|
+| AC-001 | NOT VERIFIED | Production cross-sheet partial selection sync passed in both directions and caused no request. The full all/one/multiple/zero selection matrix from either control is not complete. |
+| AC-002 | PASS | Taipei returned HTTP 200 for all 13 unique ordered town codes and for the exact partial pair `3201, 3202`. |
+| AC-003 | NOT VERIFIED | Existing MainActivity and offline-polygon tests pass, but production rendering for all, partial, and zero districts across the polygon layers was not observed together. |
+| AC-004 | PASS | Live requests omitted bounds when town or other filters were applied; zero-filter and Clear requests included all four visible bounds. Taipei returned HTTP 200. |
+| AC-005 | NOT VERIFIED | Same-process production sheet close/reopen sync passed; prior process-stop overlay preference test passed. Post-restart synchronized state in both production sheets with token-scoped applied-search state remains unverified. |
+| AC-006 | PASS | Clear success returned HTTP 200 with bounds and reset criteria/all 13 districts. During a single controlled Wi-Fi-off failure, both sheets remained 13/13, the displayed count remained 10221, and the coordinator failure test confirms no replacement draw callback. Wi-Fi was restored. |
+| AC-007 | NOT VERIFIED | Zero-district request behavior passed with and without another filter. Production draft preservation during a newer selection while a request is in flight or failing remains unverified. |
+| AC-008 | PASS | Merge provenance/assets are recorded in `execution-report.md`; fixed revision retains both feature paths. Focused JVM/instrumentation evidence and hosted Android CI #38 pass. |
+
+The map load indicator displayed a failure while the deliberate Clear network failure was active; this was the expected scopeSearch failure state, not evidence of polygon rendering failure. The test did not retry that failed case. Remaining gaps are AC-001, AC-003, AC-005, and AC-007. The earlier infrastructure blocker about an unconfirmed backend target is resolved by the user's Taipei direction and the successful/redacted request evidence; task-level verification remains incomplete.
+
+## Earlier Re-verification Round — 2026-12-01 (superseded by the Taipei-target round above)
+
+**Result: NOT VERIFIED for the complete task.** Rechecked fixed revision `2a510a20886b01916592d27630a2eae958b2d4b2` from the isolated snapshot. Application source is unchanged through current `HEAD` `0c60fbfd`.
+
+- Seven focused JVM suites: **PASS, 26/26** (zero failures/errors/skips). Coverage includes district state, ordered town-code mapping, indexed serialization, bounds omission/retention, coordinator stale/error responses, and filtered-result retention. Forced execution completed in 28s. Three unrelated deprecation warnings remain in `StoreDitchResponseParsingTest` compilation.
+- Emulator `emulator-5554`, model `sdk_gphone16k_arm64`, Android 16/API 36, package `com.example.taoyuangutter`: production `MainActivity` polygon display/layer-toggle test **PASS, 1/1**. Then persisted two districts and one disabled layer, ran `adb shell am force-stop com.example.taoyuangutter`, and relaunched for the verification case: **2/2 PASS** across save/read tests. This proves overlay preference persistence through an actual app-process stop; it does not cover search draft/token state or recreation of both production sheets.
+- Earlier focused integration selection remains **24/24 PASS**, including the isolated 20-round stress case **1/1**. One SQLite teardown log was not reproduced and remains a diagnostic observation. Combined instrumentation evidence across those runs: **27/27 PASS**.
+- Hosted Android CI #38 remains PASS on `ad316d15545dda0fea87e0fb0f29ffcadfcd29e9`; it runs unrelated JVM suites and Debug build, not feat-1126-specific tests. User-reported manual map check remains PASS.
+- New JUnit XML, device logs, and summaries: [re-verification evidence](evidence/reverification-20261201-2a510a20/).
+
+| AC | Result | Evidence gained this round; remaining gap |
+|---|---|---|
+| AC-001 | NOT VERIFIED | Fixture cases pass; production cross-sheet sync and no-request behavior across selection states remain untested together. |
+| AC-002 | NOT VERIFIED | Mapping/serialization suites pass; production Search submission and authenticated request trace remain missing. |
+| AC-003 | NOT VERIFIED | Production MainActivity displays and toggles polygon layers; full/partial/zero district rendering together in production host remains incomplete. |
+| AC-004 | NOT VERIFIED | Bounds policy and loader query suites pass; production request/response trace remains missing. |
+| AC-005 | NOT VERIFIED | Overlay district/layer preferences survive actual force-stop; search state and both production sheet recreation paths remain unverified. |
+| AC-006 | NOT VERIFIED | Coordinator error/filtered-result retention tests pass; real Clear bounded reload and map/list/count retention after reload failure remain untested. |
+| AC-007 | NOT VERIFIED | Coordinator stale/error cases and zero-filter component behavior pass; production zero-district request and draft preservation under failure remain untested. |
+| AC-008 | NOT VERIFIED | Focused component and host regressions plus hosted CI pass; full combined feature regression remains incomplete. |
+
+Verification remains **NOT VERIFIED**. Local JVM/emulator evidence is complete for the available test setup. Remaining authenticated production-host and backend scenarios require a non-production test session and controlled response evidence; these are recorded as environment blocker ISS-1126-010 in [infrastructure evidence](infrastructure.md). State routes to Infrastructure.
+
 ## Integration Evidence Round — 2026-12-01
 
 **Interim result: focused integration PASS; complete task remains NOT VERIFIED.** Fixed revision `2a510a20886b01916592d27630a2eae958b2d4b2`, branch `codex/feat/feat-1126`, clean at intake. Tests ran from an immutable archive; all 1,064 tracked blobs matched after execution.

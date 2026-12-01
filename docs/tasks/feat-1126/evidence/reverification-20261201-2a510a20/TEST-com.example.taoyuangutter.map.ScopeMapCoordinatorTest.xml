@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-01T05:45:15.924Z" hostname="10362-P10333.local" time="0.034">
+  <properties/>
+  <testcase name="staleResponseDoesNotRedrawLatestViewport" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.025"/>
+  <testcase name="failedScopeSearchDoesNotInvokeReplacementCallback" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.001"/>
+  <testcase name="authExpiredErrorRoutesThroughDedicatedHook" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.002"/>
+  <testcase name="blockedDebounceDoesNotConsumeWindow" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.0"/>
+  <testcase name="responseFromExpiredFilterSessionDoesNotCommitAndFinishesLoading" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.002"/>
+  <testcase name="emptyUnfilteredResponseStillClearsTheMap" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.0"/>
+  <testcase name="emptyFilteredResponsePreservesMapAndReportsEmptyResult" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.001"/>
+  <testcase name="firstEmptyFilteredResponseClearsScopeAndReportsEmptyResult" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.001"/>
+  <testcase name="latestVisibleRequestKeepsLoadingStateBoundToNewestExecution" classname="com.example.taoyuangutter.map.ScopeMapCoordinatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

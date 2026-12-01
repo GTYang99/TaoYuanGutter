@@ -45,25 +45,23 @@ git:
 
 verification:
   result: not_verified
-  category: unknown
+  category: null
   fixed_revision: 2a510a20886b01916592d27630a2eae958b2d4b2
   manual_check: user_reported_pass
-  map_host_case: passed_on_source_identical_b8f129dc
-  unit_tests: passed_8_of_8
-  integration_tests: passed_24_of_24_with_one_nonreproduced_teardown_log
+  map_host_case: passed_1_of_1_on_fixed_revision
+  process_stop_overlay_persistence: passed_1_of_1
+  unit_tests: passed_26_of_26
+  integration_tests: passed_27_of_27_with_one_nonreproduced_teardown_log
+  taipei_production_ui_api: passed_for_exercised_cases
   diagnostic_repeat: passed_1_of_1
   ci_commit: ad316d15545dda0fea87e0fb0f29ffcadfcd29e9
   ci_run: Android_CI_38_passed
   failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
     - AC-001
-    - AC-002
     - AC-003
-    - AC-004
     - AC-005
-    - AC-006
     - AC-007
-    - AC-008
 
 ci:
   build: passed
@@ -73,5 +71,5 @@ release:
   status: pending
 
 blocking:
-  - Production cross-sheet, true process restart, Clear failure retention, authenticated backend integration, and full combined regression evidence remain incomplete; the hosted workflow does not include feat-1126-specific suites.
+  - Verification evidence remains incomplete for AC-001, AC-003, AC-005, and AC-007; Release is gated.
 next_action: verification

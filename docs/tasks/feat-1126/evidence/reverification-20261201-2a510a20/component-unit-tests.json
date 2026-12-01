@@ -1,0 +1,68 @@
+{
+  "fixed_revision": "2a510a20886b01916592d27630a2eae958b2d4b2",
+  "command": "./gradlew --offline --no-daemon --console=plain --rerun-tasks :app:testDebugUnitTest (7 focused suites; see log for --tests filters)",
+  "suites": [
+    {
+      "suite": "ScopeViewportLoaderQueryTest",
+      "result": "PASS",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ScopeViewportBoundsPolicyTest",
+      "result": "PASS",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ScopeMapCoordinatorTest",
+      "result": "PASS",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "DistrictSelectionStateTest",
+      "result": "PASS",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "MapOverlayControllerStateTest",
+      "result": "PASS",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "GutterSearchOptionsTest",
+      "result": "PASS",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "ScopeSearchFiltersTest",
+      "result": "PASS",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 26,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "fixed_revision": "2a510a20886b01916592d27630a2eae958b2d4b2",
+  "command": "./gradlew --offline --no-daemon --console=plain --rerun-tasks :app:testDebugUnitTest --tests 'com.example.taoyuangutter.map.GutterSearchOptionsTest' --tests 'com.example.taoyuangutter.api.ScopeSearchFiltersTest'",
+  "suites": [
+    {
+      "suite": "TEST-com.example.taoyuangutter.map.GutterSearchOptionsTest.xml",
+      "result": "PASS",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "TEST-com.example.taoyuangutter.api.ScopeSearchFiltersTest.xml",
+      "result": "PASS",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

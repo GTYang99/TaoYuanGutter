@@ -1,0 +1,46 @@
+{
+  "fixed_revision": "2a510a20886b01916592d27630a2eae958b2d4b2",
+  "device": {
+    "serial": "emulator-5554",
+    "model": "sdk_gphone16k_arm64",
+    "android": "16 / API 36"
+  },
+  "package": "com.example.taoyuangutter",
+  "results": [
+    {
+      "case": "OfflinePolygonMapHostInstrumentedTest#mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers",
+      "acceptance_criteria": [
+        "AC-003",
+        "AC-008"
+      ],
+      "result": "PASS",
+      "tests": 1
+    },
+    {
+      "case": "OfflinePolygonRestartInstrumentedTest#saveTwoDistrictsAndOneDisabledLayerBeforeProcessStop",
+      "acceptance_criteria": [
+        "AC-005"
+      ],
+      "result": "PASS",
+      "tests": 1,
+      "assertion": "Persists 桃園區 and 中壢區; show_possible=false."
+    },
+    {
+      "action": "adb -s emulator-5554 shell am force-stop com.example.taoyuangutter",
+      "result": "EXECUTED"
+    },
+    {
+      "case": "OfflinePolygonRestartInstrumentedTest#verifyTwoDistrictsAndOneDisabledLayerAfterProcessStop",
+      "acceptance_criteria": [
+        "AC-005"
+      ],
+      "result": "PASS",
+      "tests": 1,
+      "assertion": "Relaunched app reads the same districts and layer visibility."
+    }
+  ],
+  "limitations": [
+    "Process-stop check covers persisted overlay districts/layer visibility, not search draft/token-scoped state or both production sheets.",
+    "No authenticated backend request was sent; Clear failure retention and combined cross-sheet request behavior remain unverified."
+  ]
+}
