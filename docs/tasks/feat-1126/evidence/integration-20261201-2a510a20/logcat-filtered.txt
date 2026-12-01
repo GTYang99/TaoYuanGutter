@@ -1,0 +1,60 @@
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteDatabase.rawQuery(SQLiteDatabase.java:1783)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore.queryDistrictNames(OfflinePolygonDataStore.kt:304)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore.access$queryDistrictNames(OfflinePolygonDataStore.kt:55)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore$GeoPackageDataSource.query(OfflinePolygonDataStore.kt:330)
+E/OfflinePolygonTile( 6177): 	... 10 more
+E/OfflinePolygonTile( 6177): Unable to render local POSSIBLE tile 18/219352/112294
+E/OfflinePolygonTile( 6177): java.lang.IllegalStateException: Cannot perform this operation because the connection pool has been closed.
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteConnectionPool.throwIfClosedLocked(SQLiteConnectionPool.java:1110)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteConnectionPool.waitForConnection(SQLiteConnectionPool.java:723)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteConnectionPool.acquireConnection(SQLiteConnectionPool.java:406)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteSession.acquireConnection(SQLiteSession.java:931)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteSession.executeForCursorWindow(SQLiteSession.java:871)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteQuery.fillWindow(SQLiteQuery.java:62)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteCursor.fillWindow(SQLiteCursor.java:145)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteCursor.getCount(SQLiteCursor.java:132)
+E/OfflinePolygonTile( 6177): 	at android.database.AbstractCursor.moveToPosition(AbstractCursor.java:252)
+E/OfflinePolygonTile( 6177): 	at android.database.AbstractCursor.moveToNext(AbstractCursor.java:301)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore.queryDistrictNames(OfflinePolygonDataStore.kt:308)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore.access$queryDistrictNames(OfflinePolygonDataStore.kt:55)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore$GeoPackageDataSource.query(OfflinePolygonDataStore.kt:330)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonTileProvider.getTile(OfflinePolygonTileProvider.kt:77)
+E/OfflinePolygonTile( 6177): 	at com.google.android.gms.maps.model.zzaj.zzb(com.google.android.gms:play-services-maps@@19.0.0:1)
+E/OfflinePolygonTile( 6177): 	at com.google.android.gms.internal.maps.zzaw.zza(com.google.android.gms:play-services-maps@@19.0.0:5)
+E/OfflinePolygonTile( 6177): 	at com.google.android.gms.internal.maps.zzb.onTransact(com.google.android.gms:play-services-maps@@19.0.0:3)
+E/OfflinePolygonTile( 6177): 	at android.os.Binder.transact(Binder.java:1273)
+E/OfflinePolygonTile( 6177): 	at m140.baz.b(:com.google.android.gms.policy_maps_core_dynamite@263020534@263020511025.989916351.989916351:8)
+E/OfflinePolygonTile( 6177): 	at m140.ewz.run(:com.google.android.gms.policy_maps_core_dynamite@263020534@263020511025.989916351.989916351:51)
+E/OfflinePolygonTile( 6177): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1156)
+E/OfflinePolygonTile( 6177): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:651)
+E/OfflinePolygonTile( 6177): 	at java.lang.Thread.run(Thread.java:1119)
+E/OfflinePolygonTile( 6177): Caused by: java.lang.Exception: SQLiteConnectionPool.close()
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteConnectionPool.dispose(SQLiteConnectionPool.java:274)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteConnectionPool.close(SQLiteConnectionPool.java:254)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteDatabase.dispose(SQLiteDatabase.java:559)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteDatabase.onAllReferencesReleased(SQLiteDatabase.java:536)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteClosable.releaseReference(SQLiteClosable.java:92)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1854)
+E/OfflinePolygonTile( 6177): 	at android.database.sqlite.SQLiteDatabase.rawQuery(SQLiteDatabase.java:1783)
+E/OfflinePolygonTile( 6177): 	at com.example.taoyuangutter.map.OfflinePolygonDataStore.queryDistrictNames(OfflinePolygonDataStore.kt:304)
+E/OfflinePolygonTile( 6177): 	... 12 more
+I/TestRunner( 6177): finished: twentyRoundDistrictSwitchKeepsProvidersOverlaysAndCachesBounded(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest)
+I/TestRunner( 6177): started: newestGenerationWinsWhenOlderSourcesFinishLast(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest)
+I/TestRunner( 6177): finished: newestGenerationWinsWhenOlderSourcesFinishLast(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest)
+I/TestRunner( 6177): started: layerSheetSynchronizesDistrictAllAndIndividualSelections(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest)
+I/ViewInteraction( 6177): Performing 'scroll to' action on view view.getId() is <2131230909/com.example.taoyuangutter:id/cbDistrictAll>
+I/ViewInteraction( 6177): Checking 'MatchesViewAssertion{viewMatcher=(an instance of android.view.View and an instance of android.widget.Checkable) and view.isChecked() matching: is <true>}' assertion on view view.getId() is <2131230909/com.example.taoyuangutter:id/cbDistrictAll>
+I/ViewInteraction( 6177): Performing 'single click' action on view view.getId() is <2131230909/com.example.taoyuangutter:id/cbDistrictAll>
+I/ViewInteraction( 6177): Performing 'scroll to' action on view view.getId() is <2131230896/com.example.taoyuangutter:id/cbDistrict0>
+I/ViewInteraction( 6177): Checking 'MatchesViewAssertion{viewMatcher=(an instance of android.view.View and an instance of android.widget.Checkable) and view.isChecked() matching: is <false>}' assertion on view view.getId() is <2131230896/com.example.taoyuangutter:id/cbDistrict0>
+I/ViewInteraction( 6177): Performing 'single click' action on view view.getId() is <2131230896/com.example.taoyuangutter:id/cbDistrict0>
+I/OfflinePolygonData( 6177): Built 8196 GeoPackage cell-index entries
+I/OfflinePolygonData( 6177): Built 1462 GeoPackage cell-index entries
+I/ViewInteraction( 6177): Checking 'MatchesViewAssertion{viewMatcher=(an instance of android.view.View and an instance of android.widget.Checkable) and view.isChecked() matching: is <true>}' assertion on view view.getId() is <2131230896/com.example.taoyuangutter:id/cbDistrict0>
+I/ViewInteraction( 6177): Checking 'MatchesViewAssertion{viewMatcher=(an instance of android.view.View and an instance of android.widget.Checkable) and view.isChecked() matching: is <false>}' assertion on view view.getId() is <2131230909/com.example.taoyuangutter:id/cbDistrictAll>
+I/ViewInteraction( 6177): Performing 'single click' action on view view.getId() is <2131230909/com.example.taoyuangutter:id/cbDistrictAll>
+I/ViewInteraction( 6177): Checking 'MatchesViewAssertion{viewMatcher=(an instance of android.view.View and an instance of android.widget.Checkable) and view.isChecked() matching: is <true>}' assertion on view view.getId() is <2131230909/com.example.taoyuangutter:id/cbDistrictAll>
+I/ViewInteraction( 6177): Performing 'scroll to' action on view view.getId() is <2131230900/com.example.taoyuangutter:id/cbDistrict12>
+I/ViewInteraction( 6177): Checking 'MatchesViewAssertion{viewMatcher=(an instance of android.view.View and an instance of android.widget.Checkable) and view.isChecked() matching: is <true>}' assertion on view view.getId() is <2131230900/com.example.taoyuangutter:id/cbDistrict12>
+I/TestRunner( 6177): finished: layerSheetSynchronizesDistrictAllAndIndividualSelections(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest)
+I/AndroidRuntime( 6133): VM exiting with result code 0.

@@ -3,7 +3,7 @@ task:
   type: feature
 
 phase: verification
-status: verification_not_verified
+status: verification_in_progress
 
 knowledge_resolution:
   status: resolved
@@ -46,10 +46,12 @@ git:
 verification:
   result: not_verified
   category: unknown
-  fixed_revision: c870659d763a18d05c332f6e9755898e515ca8cc
+  fixed_revision: 2a510a20886b01916592d27630a2eae958b2d4b2
   manual_check: user_reported_pass
   map_host_case: passed_on_source_identical_b8f129dc
   unit_tests: passed_8_of_8
+  integration_tests: passed_24_of_24_with_one_nonreproduced_teardown_log
+  diagnostic_repeat: passed_1_of_1
   failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
     - AC-001
@@ -69,5 +71,5 @@ release:
   status: pending
 
 blocking:
-  - Production cross-sheet, restart, Clear failure retention, backend integration, combined regression, and hosted CI evidence remain incomplete on current revision c870659d763a18d05c332f6e9755898e515ca8cc.
+  - Production cross-sheet, true process restart, Clear failure retention, authenticated backend integration, combined regression, and hosted CI evidence remain incomplete on current revision 2a510a20886b01916592d27630a2eae958b2d4b2.
 next_action: verification

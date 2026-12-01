@@ -1,0 +1,67 @@
+{
+  "fixed_revision": "2a510a20886b01916592d27630a2eae958b2d4b2",
+  "branch": "codex/feat/feat-1126",
+  "device": {
+    "serial": "emulator-5554",
+    "model": "sdk_gphone16k_arm64",
+    "android": "16",
+    "api": 36
+  },
+  "package": "com.example.taoyuangutter",
+  "build": "PASS; :app:assembleDebug, :app:assembleDebugAndroidTest; BUILD SUCCESSFUL in 46s",
+  "unit_tests": {
+    "command": "./gradlew --offline --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --tests 'com.example.taoyuangutter.map.GutterSearchOptionsTest' --tests 'com.example.taoyuangutter.api.ScopeSearchFiltersTest'",
+    "suites": [
+      {
+        "suite": "com.example.taoyuangutter.api.ScopeSearchFiltersTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "suite": "com.example.taoyuangutter.map.GutterSearchOptionsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "instrumentation": {
+    "runner": "AndroidJUnitRunner",
+    "selection": [
+      "GutterSearchBottomSheetCrashUiTest",
+      "OfflinePolygonRestartInstrumentedTest",
+      "OfflinePolygonDataStoreInstrumentedTest",
+      "OfflinePolygonMapHostInstrumentedTest#mapWorkspaceFragmentShowsAndTogglesBothGeoPackageLayers",
+      "OfflinePolygonMapHostInstrumentedTest#layerSheetSynchronizesDistrictAllAndIndividualSelections",
+      "OfflinePolygonMapHostInstrumentedTest#newestGenerationWinsWhenOlderSourcesFinishLast",
+      "OfflinePolygonMapHostInstrumentedTest#twentyRoundDistrictSwitchKeepsProvidersOverlaysAndCachesBounded"
+    ],
+    "result": "PASS",
+    "tests": 24,
+    "failures": 0,
+    "suite_seconds": null,
+    "not_run": [
+      "MainActivity pixel case; PASS on source-identical b8f129dc; not repeated"
+    ],
+    "restart_limit": "ActivityScenario close/relaunch; Android process was not force-stopped",
+    "backend": "No authenticated scopeSearch backend trace in this selection",
+    "runner_summary": "OK (24 tests)"
+  },
+  "diagnostic_repeat": {
+    "case": "OfflinePolygonMapHostInstrumentedTest#twentyRoundDistrictSwitchKeepsProvidersOverlaysAndCachesBounded",
+    "result": "PASS, 1 test",
+    "closed_database_error": "not reproduced; first combined run logged one POSSIBLE tile query against a closed SQLite pool during this stress case"
+  },
+  "snapshot_integrity": {
+    "tracked_blobs_checked": 1064,
+    "mismatches": 0,
+    "mismatch_paths": []
+  }
+}

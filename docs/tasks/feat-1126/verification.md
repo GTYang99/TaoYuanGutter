@@ -1,5 +1,29 @@
 # Verification Report
 
+## Integration Evidence Round — 2026-12-01
+
+**Interim result: focused integration PASS; complete task remains NOT VERIFIED.** Fixed revision `2a510a20886b01916592d27630a2eae958b2d4b2`, branch `codex/feat/feat-1126`, clean at intake. Tests ran from an immutable archive; all 1,064 tracked blobs matched after execution.
+
+- Build plus two small JVM suites (`GutterSearchOptionsTest`, `ScopeSearchFiltersTest`): PASS; `BUILD SUCCESSFUL in 46s`, 8/8 tests.
+- Emulator `emulator-5554`, `sdk_gphone16k_arm64`, Android 16/API 36; package `com.example.taoyuangutter`. Selected instrumentation: `GutterSearchBottomSheetCrashUiTest` (9), `OfflinePolygonRestartInstrumentedTest` (2), `OfflinePolygonDataStoreInstrumentedTest` (9), and four focused `OfflinePolygonMapHostInstrumentedTest` methods (map workspace/layer toggles, district all/individual selection, newest generation, 20-round churn): PASS, 24/24.
+- The 20-round churn case was also run alone once: PASS, 1/1. The combined run logged one `OfflinePolygonTile` exception when a POSSIBLE tile query met a closed SQLite connection pool during teardown. It was not reproduced in the isolated rerun; no test assertion failed. Retain as a diagnostic observation, not a confirmed user-visible regression.
+- Coverage limits: the search-sheet cases use a host fixture; the restart case closes/relaunches `ActivityScenario` but does not force-stop the Android process; the selected tests do not issue authenticated production `scopeSearch` requests or exercise real bounded-query failure retention. The previous MainActivity pixel test remains PASS on source-identical `b8f129dc` and was not repeated.
+- Hosted CI before publication: exact SHA `2a510a20886b01916592d27630a2eae958b2d4b2` had no commit statuses or workflow runs; the task branch had no remote ref or PR. `.github/workflows/android-ci.yml` runs five JVM suites unrelated to the feat-1126 selector/rendering suites plus a Debug build. CI evidence remains pending a run on the task branch; the local focused suites above are separate evidence.
+- Evidence: [integration outputs and JUnit XML](evidence/integration-20261201-2a510a20/).
+
+| AC | Result | Current evidence gap |
+|---|---|---|
+| AC-001 | NOT VERIFIED | Fixture UI and layer-selection cases pass; production cross-sheet state synchronization/no-request behavior is not exercised together. |
+| AC-002 | NOT VERIFIED | Mapping tests pass; production Search submission and backend trace are missing. |
+| AC-003 | NOT VERIFIED | Local data, layer UI, and source-identical MainActivity pixel case pass; full host rendering for all/partial/zero district selections is incomplete. |
+| AC-004 | NOT VERIFIED | No production bounded/filter-only request trace or backend response evidence. |
+| AC-005 | NOT VERIFIED | Preferences survive Activity close/relaunch, but actual process-stop/restart and both sheet recreation paths are unverified. |
+| AC-006 | NOT VERIFIED | Clear UI fixture passes; real bounded reload and failed-reload retention of map/list/count are unverified. |
+| AC-007 | NOT VERIFIED | No authenticated zero-district request or concurrent stale/error response integration evidence. |
+| AC-008 | NOT VERIFIED | Source merge and focused component tests are recorded; full combined feature regression and hosted CI are incomplete. |
+
+CI result is pending. Final state will remain `verification_not_verified` unless the remaining AC evidence is completed.
+
 ## Focused Round — 2026-12-01, Current Revision
 
 **Round result: NOT VERIFIED for feat-1126 as a whole; no new defect found in the reviewed change.** Fixed revision `c870659d763a18d05c332f6e9755898e515ca8cc`, branch `codex/feat/feat-1126`, worktree clean at intake. The commit since the prior map-host pass changes task documentation and evidence only; `git diff b8f129dc..HEAD -- app/` is empty. Tests ran from an immutable archive with 1,060 tracked blob hashes checked and zero mismatches.
