@@ -1,5 +1,12 @@
 # Debug Fix Execution Report
 
+## Implementation and Validation Follow-up — ISS-1126-008
+
+- Implemented and committed as `50e78f1b`: after the revision-guarded rollback attempt, the sheet reads the canonical host district set before rebuilding its controls.
+- Added revision tracking and rejection behavior to the UI host fixture; stale dialog dismissal now verifies that a later external district set remains visible and seeds the next dialog.
+- Validation: focused search-sheet Android UI suite PASS, 9/9 on Android 16; `:app:testDebugUnitTest` PASS; connected task rebuilt Debug APK and compiled Android test Kotlin sources; `git diff --check` PASS.
+- Handoff: implementation complete, `next_action: verification`. ISS-1126-009 remains separately unclassified and still requires Investigation.
+
 ## Re-Verification Failure Diagnosis — ISS-1126-008 (2026-12-01)
 
 - Reviewed latest Verification report, AC-001, approved plan step 5, `GutterSearchBottomSheet` dialog dismissal, `MapWorkspaceFragment.restoreDistrictNames`, and the focused UI fixture.

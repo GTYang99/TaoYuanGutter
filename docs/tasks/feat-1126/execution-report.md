@@ -1,5 +1,23 @@
 # Implementation and Developer Validation Report
 
+## Debug Fix — ISS-1126-008 / AC-001 (2026-12-01)
+
+- Commit: `50e78f1b` (`fix(feat-1126): keep newer district selection on dismiss`).
+- On unconfirmed district-dialog dismissal, the sheet still asks the host to restore the opening selection under the captured revision. It then reads `currentDistrictNames()` and renders from that canonical selection. A valid rollback therefore restores the opening set; a rejected stale rollback leaves the newer external selection in the sheet.
+- Updated the UI host fixture to enforce the production revision guard and added `staleDistrictDialogDismissalKeepsNewerExternalSelectionVisible`: edit at r1, apply external selection at r2, cancel the stale dialog, then assert host selection, summary, and next dialog selection all remain B.
+
+### Validation
+
+| Command / check | Result |
+|---|---|
+| `./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest` | PASS, 9/9 on `emulator-5554`, Medium_Phone, Android 16 / API 36. |
+| `./gradlew :app:testDebugUnitTest` | PASS. |
+| Debug APK build and Android test Kotlin compilation | PASS as part of connected instrumentation build. Artifact: `app/build/outputs/apk/debug/app-debug.apk`; package `com.example.taoyuangutter`. |
+| `git diff --check` | PASS. |
+| Hosted CI, full production cross-sheet integration, backend trace | NOT VERIFIED. |
+
+- The UI fixture exercises the production sheet and revision-aware host contract. It does not replace independent Verification of the complete MapWorkspace/layer integration.
+
 ## Debug Fix — ISS-1126-007 / AC-006 (2026-11-30)
 
 - Commit: `1f5b1d9f8b9d8e978654ea53654da435296e49bf` (`fix(feat-1126): rebind search filters after clear`).

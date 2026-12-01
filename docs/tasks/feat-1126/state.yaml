@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: debug
-status: debug_complete
+phase: implementation
+status: implementation_complete
 
 knowledge_resolution:
   status: resolved
@@ -30,7 +30,7 @@ validation:
 debug:
   status: completed
   root_cause: identified
-  fix_status: pending
+  fix_status: completed
   issues:
     - ISS-1126-004
     - ISS-1126-005
@@ -40,7 +40,7 @@ debug:
 
 git:
   branch: codex/feat/feat-1126
-  commit: c6ce41ad9989b36d81b3ab37028ab448717f95c6
+  commit: 50e78f1b65e034abf94b453fab1e12858e6abe80
   status: committed
 
 verification:
@@ -65,7 +65,6 @@ release:
   status: pending
 
 blocking:
-  - ISS-1126-008 - Unconfirmed district-dialog dismissal renders its opening snapshot after the host rejects stale rollback, violating AC-001.
   - ISS-1126-009 - MainActivity map-host camera-idle prerequisite timed out twice; cause unknown and requires investigation before concluding AC-003/AC-008.
-  - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on c6ce41ad.
-next_action: implementation_debug
+  - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on the re-implementation revision.
+next_action: verification
