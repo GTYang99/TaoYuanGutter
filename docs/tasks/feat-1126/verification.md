@@ -8,8 +8,9 @@
 - Emulator `emulator-5554`, `sdk_gphone16k_arm64`, Android 16/API 36; package `com.example.taoyuangutter`. Selected instrumentation: `GutterSearchBottomSheetCrashUiTest` (9), `OfflinePolygonRestartInstrumentedTest` (2), `OfflinePolygonDataStoreInstrumentedTest` (9), and four focused `OfflinePolygonMapHostInstrumentedTest` methods (map workspace/layer toggles, district all/individual selection, newest generation, 20-round churn): PASS, 24/24.
 - The 20-round churn case was also run alone once: PASS, 1/1. The combined run logged one `OfflinePolygonTile` exception when a POSSIBLE tile query met a closed SQLite connection pool during teardown. It was not reproduced in the isolated rerun; no test assertion failed. Retain as a diagnostic observation, not a confirmed user-visible regression.
 - Coverage limits: the search-sheet cases use a host fixture; the restart case closes/relaunches `ActivityScenario` but does not force-stop the Android process; the selected tests do not issue authenticated production `scopeSearch` requests or exercise real bounded-query failure retention. The previous MainActivity pixel test remains PASS on source-identical `b8f129dc` and was not repeated.
-- Hosted CI before publication: exact SHA `2a510a20886b01916592d27630a2eae958b2d4b2` had no commit statuses or workflow runs; the task branch had no remote ref or PR. `.github/workflows/android-ci.yml` runs five JVM suites unrelated to the feat-1126 selector/rendering suites plus a Debug build. CI evidence remains pending a run on the task branch; the local focused suites above are separate evidence.
-- Evidence: [integration outputs and JUnit XML](evidence/integration-20261201-2a510a20/).
+- Hosted CI: published the task branch and ran [Android CI #38](https://github.com/GTYang99/TaoYuanGutter/actions/runs/46571023543) on `ad316d15545dda0fea87e0fb0f29ffcadfcd29e9`. The unit-test and Debug APK steps both completed successfully. This commit differs from fixed test revision `2a510a20` only in task documentation/evidence; `app/` is unchanged.
+- CI scope: `.github/workflows/android-ci.yml` runs five JVM suites that do not include the feat-1126 selector/rendering tests, plus a Debug build. The feat-1126 focused suites are separately covered by the local 8-unit/24-instrumentation results above.
+- Evidence: [integration outputs, JUnit XML, and CI run summary](evidence/integration-20261201-2a510a20/).
 
 | AC | Result | Current evidence gap |
 |---|---|---|
@@ -22,7 +23,7 @@
 | AC-007 | NOT VERIFIED | No authenticated zero-district request or concurrent stale/error response integration evidence. |
 | AC-008 | NOT VERIFIED | Source merge and focused component tests are recorded; full combined feature regression and hosted CI are incomplete. |
 
-CI result is pending. Final state will remain `verification_not_verified` unless the remaining AC evidence is completed.
+Hosted CI is PASS. The overall task remains `verification_not_verified` because the acceptance-criteria gaps in the table remain.
 
 ## Focused Round — 2026-12-01, Current Revision
 

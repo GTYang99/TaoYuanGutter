@@ -1,0 +1,18 @@
+{
+  "workflow": "Android CI",
+  "run_number": 38,
+  "run_id": 46571023543,
+  "event": "push",
+  "commit": "ad316d15545dda0fea87e0fb0f29ffcadfcd29e9",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/GTYang99/TaoYuanGutter/actions/runs/46571023543",
+  "job": {
+    "id": 142381917227,
+    "name": "Unit tests and debug build",
+    "conclusion": "success",
+    "unit_tests_step": "success",
+    "debug_apk_step": "success"
+  },
+  "scope_limit": "Workflow JVM selectors do not include feat-1126-specific suites; those suites are separately recorded in test-summary.json."
+}
