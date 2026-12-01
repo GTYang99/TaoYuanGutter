@@ -1,0 +1,199 @@
+{
+  "revision": "c6ce41ad9989b36d81b3ab37028ab448717f95c6",
+  "jvm_suites": [
+    {
+      "name": "com.example.taoyuangutter.api.ScopeSearchFiltersTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.043"
+    },
+    {
+      "name": "com.example.taoyuangutter.main.MainViewModelTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.008"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.DistrictSelectionStateTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.001"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.GutterSearchOptionsTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.003"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.MapOverlayControllerStateTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.007"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.OfflinePolygonSourceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.001"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.ScopeMapCoordinatorTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.047"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.ScopeViewportBoundsPolicyTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.001"
+    },
+    {
+      "name": "com.example.taoyuangutter.map.ScopeViewportLoaderQueryTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.144"
+    }
+  ],
+  "jvm_totals": {
+    "tests": 31,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "sheet_and_data": [
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "reopeningActiveSearchStartsFullyExpanded",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "clearFromPartialSelectionRebindsFinalStateAndDropsOldCriteria",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "openingSheetBuildsConditionTextFields",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "submittingAndCompletingSearchKeepsExpandedSheetHeight",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "clearWhenDistrictsAlreadyAllSelectedRebindsAllSelectionAndClearsDraft",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "ordinaryDistrictEditStillRollsBackWhenDialogIsCanceled",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "expandingOneSectionCollapsesTheOther",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.GutterSearchBottomSheetCrashUiTest",
+      "test": "deselectAllPersistsWhenDistrictDialogClosesWithBack",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "releasedProviderRejectsFurtherTileRequests",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "obsoleteGeoJsonImportDatabaseAndSidecarsAreRemoved",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "taoyuanAdministrativeGpkgRendersTransparentPurpleBoundaryOffline",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "emptyDistrictSelectionReturnsNoGeometryForAllFilteredLayers",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "failedDistrictSourceFallsBackWithoutBlockingAnotherDistrict",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "packagedGeoPackagesMatchManifestAndExcludeObsoleteGeoJson",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "packagedSourcesReturnLocalPolygonGeometryForTaoyuanExtent",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "twoDistrictSelectionUsesOrAcrossAllLayersAndDistrictFiles",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonDataStoreInstrumentedTest",
+      "test": "layerSheetInflatesExactOfflineSourceLabels",
+      "status_code": 0
+    }
+  ],
+  "map_host_initial": [
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest",
+      "test": "mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers",
+      "status_code": -2
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest",
+      "test": "mapWorkspaceFragmentShowsAndTogglesBothGeoPackageLayers",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest",
+      "test": "newestGenerationWinsWhenOlderSourcesFinishLast",
+      "status_code": 0
+    },
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest",
+      "test": "layerSheetSynchronizesDistrictAllAndIndividualSelections",
+      "status_code": 0
+    }
+  ],
+  "map_host_single_retry": [
+    {
+      "class": "com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest",
+      "test": "mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers",
+      "status_code": -2
+    }
+  ]
+}

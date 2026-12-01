@@ -1,0 +1,86 @@
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest:
+INSTRUMENTATION_STATUS: test=mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: LEGACY camera should settle on the populated extent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest.assertMapShowsLayerInteriorColor(OfflinePolygonMapHostInstrumentedTest.kt:596)
+	at com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest.mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers(OfflinePolygonMapHostInstrumentedTest.kt:111)
+
+INSTRUMENTATION_STATUS: stream=
+Error in mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest):
+java.lang.AssertionError: LEGACY camera should settle on the populated extent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest.assertMapShowsLayerInteriorColor(OfflinePolygonMapHostInstrumentedTest.kt:596)
+	at com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest.mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers(OfflinePolygonMapHostInstrumentedTest.kt:111)
+
+INSTRUMENTATION_STATUS: test=mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=mapWorkspaceFragmentShowsAndTogglesBothGeoPackageLayers
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=mapWorkspaceFragmentShowsAndTogglesBothGeoPackageLayers
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=newestGenerationWinsWhenOlderSourcesFinishLast
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=newestGenerationWinsWhenOlderSourcesFinishLast
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=layerSheetSynchronizesDistrictAllAndIndividualSelections
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=layerSheetSynchronizesDistrictAllAndIndividualSelections
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 54.472
+There was 1 failure:
+1) mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers(com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest)
+java.lang.AssertionError: LEGACY camera should settle on the populated extent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest.assertMapShowsLayerInteriorColor(OfflinePolygonMapHostInstrumentedTest.kt:596)
+	at com.example.taoyuangutter.map.OfflinePolygonMapHostInstrumentedTest.mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers(OfflinePolygonMapHostInstrumentedTest.kt:111)
+
+FAILURES!!!
+Tests run: 4,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

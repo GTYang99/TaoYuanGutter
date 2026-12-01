@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: implementation
-status: implementation_complete
+phase: verification
+status: verification_failed
 
 knowledge_resolution:
   status: resolved
@@ -46,13 +46,13 @@ verification:
   result: fail
   category: implementation
   failed_acceptance_criteria:
-    - AC-006
-  not_verified_acceptance_criteria:
     - AC-001
+  not_verified_acceptance_criteria:
     - AC-002
     - AC-003
     - AC-004
     - AC-005
+    - AC-006
     - AC-007
     - AC-008
 
@@ -64,5 +64,7 @@ release:
   status: pending
 
 blocking:
-  - Combined task verification, backend integration, and hosted CI evidence remain incomplete after the fix revision.
-next_action: verification
+  - ISS-1126-008 - Unconfirmed district-dialog dismissal renders its opening snapshot after the host rejects stale rollback, violating AC-001.
+  - ISS-1126-009 - MainActivity map-host camera-idle prerequisite timed out twice; cause unknown and requires investigation before concluding AC-003/AC-008.
+  - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on c6ce41ad.
+next_action: debug

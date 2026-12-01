@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.taoyuangutter.api.ScopeSearchFiltersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-01T01:54:28.271Z" hostname="10362-P10333.local" time="0.043">
+  <properties/>
+  <testcase name="serializesOnlySelectedValuesWithZeroBasedIndexes" classname="com.example.taoyuangutter.api.ScopeSearchFiltersTest" time="0.035"/>
+  <testcase name="dateBoundsConvertTaiwanDatesToUtcAndIncludeTheWholeEndDay" classname="com.example.taoyuangutter.api.ScopeSearchFiltersTest" time="0.002"/>
+  <testcase name="reversedDatesNormalizeInTheUiModelAndQuery" classname="com.example.taoyuangutter.api.ScopeSearchFiltersTest" time="0.0"/>
+  <testcase name="emptySelectionsAreOmitted" classname="com.example.taoyuangutter.api.ScopeSearchFiltersTest" time="0.0"/>
+  <testcase name="acceptsEitherDateEndpointAlone" classname="com.example.taoyuangutter.api.ScopeSearchFiltersTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

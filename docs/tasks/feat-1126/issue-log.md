@@ -1,12 +1,50 @@
 # Issue Log
 
+## ISS-1126-008
+
+- Category: implementation_regression
+- Verification category: implementation
+- Priority: P2
+- Status: open
+- Phase: verification
+- Title: Unconfirmed district-dialog dismissal overwrites the visible draft with a stale opening selection.
+- Acceptance criteria: AC-001; approved plan step 5 requires a later external selection revision to win over dialog dismissal.
+- Revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`.
+- Evidence type: deterministic source/control-flow review; no new runtime reproduction is claimed.
+- Preconditions: Open the district dialog with set A; make an ordinary live row edit (revision r1); accept a later external district update B through the host (revision r2); dismiss the old dialog with Cancel/Back/outside without Confirm or an all-toggle.
+- Expected: Host selection and the search sheet's displayed selection both remain B.
+- Actual source path: `MapWorkspaceFragment.restoreDistrictNames()` at lines 780-781 correctly rejects rollback when r1 does not equal r2. However, `GutterSearchBottomSheet.kt:419-422` unconditionally copies `openingDistricts` into its own draft and rebuilds its visible choice fields. The canonical layer/persisted state remains B, while the sheet summary and its next district dialog use A.
+- Impact: The two controls display different district selections after a stale dialog closes. The new external selection remains canonical; no claim is made that this dismissal changes submitted API parameters.
+- Coverage gap: The focused UI fixture at `GutterSearchBottomSheetCrashUiTest.kt:318` ignores `expectedRevision`, so its ordinary Cancel case cannot verify rejection of stale rollback or the final rendered selection after rejection.
+- Evidence: `evidence/verification-20261201-c6ce41ad/review-evidence.md`, source trace and committed line references.
+- Resolution: Pending Debug and approved fix plan. Verification made no production or test-source edits.
+- Next action: debug.
+
+## ISS-1126-009
+
+- Category: unknown
+- Verification category: unknown
+- Priority: P2
+- Status: open
+- Phase: verification
+- Title: MainActivity map-host test cannot observe camera-idle at the LEGACY populated extent.
+- Affected evidence: AC-003 and AC-008 map rendering/regression; not yet evidence of a product requirement contradiction.
+- Revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`; emulator `emulator-5554`, Medium_Phone, Android 16 / API 36.
+- Procedure: Run `OfflinePolygonMapHostInstrumentedTest#mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers`, then retry that failed case once on the same APKs/device.
+- Expected: Camera-idle latch completes before the existing 30-second deadline, followed by the test's map-loaded/color snapshot assertions.
+- Actual: Both attempts fail with `AssertionError: LEGACY camera should settle on the populated extent`, helper line 596 / test line 111. First four-case run: 3 PASS, 1 FAIL (`54.472s`); isolated retry: 0 PASS, 1 FAIL (`37.376s`).
+- Evidence: Original and retry instrumentation logs in `evidence/verification-20261201-c6ce41ad/`. The failure precedes snapshot capture, so no current failing map snapshot was generated. A scoped query of the last 200 logcat lines limited to Maps/runtime/test tags yielded no lines; this cannot establish whether earlier errors existed.
+- Classification: unknown. The latch failure alone does not distinguish production camera behavior, test listener coordination, or environment. Do not route it automatically to an implementation patch or lower the existing timeout/visual assertion.
+- Resolution: Pending Investigation; no third attempt, broader device exploration, or test-source modification was performed.
+- Next action: investigation.
+
 ## ISS-1126-007
 
 - Category: implementation_regression
 - Verification category: implementation
 - Priority: P2
-- Status: resolved
-- Phase: implementation
+- Status: verified
+- Phase: verification
 - Title: Clear does not rebind the final cleared draft and canonical districts.
 - Acceptance criteria: AC-006.
 - Revision: `89b2ef08e577867bb859dc0cfb8a49bbf1e6bdbb`.
@@ -20,7 +58,8 @@
 - Source references: `GutterSearchBottomSheet.kt:84-87,143-149,171-173,306-314,364-370`; `MapWorkspaceFragment.kt:759-776,803-806,914-925,2404-2407,2439-2452`.
 - Impact: Clear can leave the visible search criteria inconsistent with canonical selection and the unfiltered query; a subsequent Search can reapply a criterion the user cleared.
 - Coverage gap at failure: The focused UI test host implemented `onClearRequested()` as a no-op; the 31 selected JVM tests did not exercise the sheet/host Clear rebind.
-- Resolution: After the host Clear callback returns, the sheet reads the final `currentDraftFilters()` snapshot and renders it without publishing a draft or issuing another request. Fix commit `1f5b1d9f8b9d8e978654ea53654da435296e49bf`; focused Clear cases and the full UI class passed on Android 16. Independent Verification remains required.
+- Resolution: After the host Clear callback returns, the sheet reads the final `currentDraftFilters()` snapshot and renders it without publishing a draft or issuing another request. Fix commit `1f5b1d9f8b9d8e978654ea53654da435296e49bf`; focused Clear cases and the full UI class passed in Developer Validation on Android 16. The subsequent independent result is recorded below.
+- Independent Verification — 2026-12-01: Source review and an independent run on `c6ce41ad` confirm the post-callback rebind and both original already-all/partial Clear UI cases. The complete focused search-sheet class passes 8/8. This verifies the reported sheet-state defect; the host is still a fixture, so full AC-006 (actual bounded reload and failed-reload map/list/count retention) remains NOT VERIFIED.
 - Debug finding: The Clear listener empties the sheet-local draft and rebuilds controls before calling the host. The host's final `draftSearchFilters = EMPTY` is not followed by a render. Rendering currently occurs only as a side effect of a changed district set, and occurs before that final assignment. If all districts were already selected, no rebind happens; from a partial selection, the intermediate render can contain stale non-district fields. Source review identified this ordering defect; the follow-up emulator UI cases now exercise both states through the production sheet and a host fixture.
 - Minimum fix: after the host callback sets canonical districts to all 13 and the final host draft to EMPTY, have the sheet read `currentDraftFilters()` and render that final draft through its non-publishing path. Keep the existing single bounded unfiltered reload. Add already-all and partial selection coverage.
 - Next action: verification.

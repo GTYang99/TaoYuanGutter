@@ -1,6 +1,58 @@
 # Verification Report
 
-## Current Round — 2026-11-30
+## Current Round — 2026-12-01
+
+**Final result: FAIL.** The original Clear sheet-state defect ISS-1126-007 passes independent focused verification. A new source-proven stale-dialog display defect, ISS-1126-008, fails AC-001. A separate map-host case fails its camera-idle prerequisite twice; its cause remains unknown (ISS-1126-009), so the affected rendering evidence is NOT VERIFIED.
+
+### Inputs, Fixed Revision and Device
+
+- Read AGENTS.md, Verification/Testing/Issue rules, requirement, analysis, plan, approved Plan Review, state, implementation/debug reports, fix plan/root cause, existing tests, new Git diff, and exact-SHA CI queries.
+- Fixed revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`; fix revision: `1f5b1d9f8b9d8e978654ea53654da435296e49bf`. The later handoff commit changes task documents only. Branch: `codex/feat/feat-1126`; intake worktree clean.
+- Two `git archive` snapshots of the same SHA: JVM/sheet/data tests at `/private/tmp/feat1126-verification-c6ce41ad-lj84gilh`; map-host tests at `/private/tmp/feat1126-map-verification-c6ce41ad-snhwihil`. Both retained all 1,031 committed blob hashes unchanged after execution.
+- Emulator only: serial `emulator-5554`, AVD `Medium_Phone`, model `sdk_gphone16k_arm64`, Android 16 / API 36. Package `com.example.taoyuangutter`, Debug, AndroidJUnitRunner. Installs and test invocations explicitly selected this serial; no physical-device install was performed.
+- First build used the CI placeholder Maps key. A separate map snapshot used only the existing local Maps configuration, without outputting its value or copying signing/account properties. Temporary snapshot configuration files were removed after testing; generated APKs/configuration secrets are not included in task evidence.
+
+### Validation and Regression Results
+
+| Check | Result | Evidence / limits |
+|---|---|---|
+| Nine focused JVM suites | PASS | 31 tests, zero failures/errors/skips; same focused suite selection as the prior round. |
+| Debug and Android test APK builds | PASS | Placeholder profile: `BUILD SUCCESSFUL in 1m 21s`; configured map profile: `BUILD SUCCESSFUL in 1m 18s`. Both production and instrumentation sources compiled. |
+| Search-sheet UI class | PASS | 8/8, including both Clear initial states, checked-row/back persistence, ordinary Cancel, accordion and expanded opening. Production sheet with a host fixture; not a real scopeSearch request. |
+| Offline polygon DataStore class | PASS | 9/9: packaged sources, rendered tiles, metadata, partial OR/zero geometry, fallback, release and labels. Combined sheet/data run: `OK (17 tests)`, `18.093s`. |
+| Focused map-host cases | FAIL | Initial run: 3/4 pass. Workspace host/toggles, layer selection UI and latest-generation/release case pass. MainActivity camera-idle prerequisite fails; its one isolated retry also fails. Do not infer a color mismatch: the color snapshot assertion was never reached. |
+| GPKG host validator | PASS for approved release gates | Metadata PASS; union consistency PASS; partition consistency FAIL remains the accepted source-authority diagnostic from feat-1118-2 knowledge resolution, not a new regression. |
+| APK asset readback | PASS | All 29 packaged GPKGs match committed source sizes and SHA-256. |
+| New implementation diff and review artifact whitespace | PASS | `git diff --check 72c28cad..c6ce41ad` and current artifact diff checks. |
+| Hosted CI | NOT VERIFIED | Exact-SHA queries returned empty statuses and PR workflow-run results. The run tool is PR-only/first-page, so these results are not proof that no push run exists. No publish or CI trigger was performed. |
+
+Commands, original JUnit XML, original instrumentation logs including the failed attempt/retry, integrity reports, asset readback and the GPKG manifest are in [current evidence](evidence/verification-20261201-c6ce41ad/review-evidence.md).
+
+### Acceptance Criteria
+
+| AC | Procedure / evidence | Result | Actual result / missing evidence | Retry count |
+|---|---|---|---|---|
+| AC-001 | Source-review district host/render/dismissal; sheet and layer UI cases | FAIL | ISS-1126-008: after a later external selection, the host rejects stale rollback but dismissal still renders the opening selection into the sheet. Existing fixture ignores the revision guard and cannot detect this path. Source evidence, not a claimed UI reproduction. | 0 |
+| AC-002 | Mapping/indexed serializer JVM tests; production Search snapshot source review | NOT VERIFIED | Component tests pass; combined all/partial submission and required authenticated service trace remain missing. | 0 |
+| AC-003 | DataStore full/partial/zero cases, Workspace/layer UI and map-host camera/color case | NOT VERIFIED | Data/source/toggle checks pass; MainActivity camera-idle setup fails before snapshot. Cause unknown; actual rendering conclusion cannot be established. | 1 for the failed map case |
+| AC-004 | Serializer, bounds policy and loader forwarding JVM tests | NOT VERIFIED | Local policy passes; approved backend integration evidence remains missing. | 0 |
+| AC-005 | Preference round-trip JVM cases and reviewed host rebinding | NOT VERIFIED | Persistence components pass; both production sheet recreations and a process-restart search synchronization check were not completed. | 0 |
+| AC-006 | Post-Clear rebind source review and two independently executed Clear UI cases | NOT VERIFIED | Original sheet defect ISS-1126-007 is verified fixed. Actual bounded reload plus failed-reload map/list/count retention are not exercised by the fixture. | 0 |
+| AC-007 | Empty filter, bounds policy and stale/error coordinator JVM tests | NOT VERIFIED | Component behavior passes; production zero-selection requests and in-flight draft preservation still lack complete integration evidence. | 0 |
+| AC-008 | Existing source merge parents/assets, combined builds and focused search/layer regressions | NOT VERIFIED | Source provenance and many regressions pass, but ISS-1126-008, the unresolved map-host failure, backend and CI prevent full combined confirmation. | 1 for the failed map case |
+
+### Issues, Classification and Next Action
+
+- ISS-1126-007: verified at its original sheet-state scope; do not convert that scoped PASS into full AC-006 PASS.
+- ISS-1126-008: P2, `implementation_regression` / `implementation`, AC-001; main task route `debug`. No production patch is made during Verification.
+- ISS-1126-009: P2, `unknown`; separate route `investigation`. The first failure and the one permitted retry are both retained. No product, test, environment or authorization cause is asserted without evidence.
+- Stopped further expansion after classifying the source defect and recording the failed test/retry. The planned process-restart cases were not started; no passed case was rerun. No production/test-source/requirement edits were made.
+- Full production cross-sheet/recreation/Clear-failure checks, backend trace and hosted CI remain missing; Release is blocked. Follow the issue routes before independently verifying the next committed revision.
+- Resulting state: `phase: verification`, `status: verification_failed`, `next_action: debug`.
+
+---
+
+## Historical Round — 2026-11-30
 
 **Final result: FAIL.** Source review identifies ISS-1126-007, an implementation failure of AC-006. The 31 focused JVM tests pass, but they do not cover the failing production Clear interaction. Route to Debug before any production fix.
 

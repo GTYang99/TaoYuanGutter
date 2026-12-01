@@ -1,0 +1,176 @@
+[
+  {
+    "name": "20260601_水務局未調查側溝_v5.gpkg",
+    "size": 60661760,
+    "sha256": "de68967c0fd607b1921a8bd3856d2a6d70e754d2bbb966beca89c82f6cc16177",
+    "match": true
+  },
+  {
+    "name": "20260824_水務局既有側溝更新v3_線轉面.gpkg",
+    "size": 19615744,
+    "sha256": "4b0df3e90dab556b3de0bd859511dee5a3af5d171255e4157e32b8d3f6e1ecaf",
+    "match": true
+  },
+  {
+    "name": "TOWN_中壢區.gpkg",
+    "size": 3211264,
+    "sha256": "ce90e6f7e2a2815457a901148d110605c971f92e70ded04bd9e49ece7c6f71da",
+    "match": true
+  },
+  {
+    "name": "TOWN_八德區.gpkg",
+    "size": 991232,
+    "sha256": "854e57bd55612b7add20e78758c6c55125ddeeb93ed4a443a199df59d5c5cbc9",
+    "match": true
+  },
+  {
+    "name": "TOWN_大園區.gpkg",
+    "size": 688128,
+    "sha256": "4516ce8a2cc7199f89a528d6b8012f175c0efaf217114a569573ced5148f5945",
+    "match": true
+  },
+  {
+    "name": "TOWN_大溪區.gpkg",
+    "size": 958464,
+    "sha256": "8a7295d9e00d5ca81fc90692e26ac2b5bb372c5c5caa79662e70ca1d1f127a12",
+    "match": true
+  },
+  {
+    "name": "TOWN_平鎮區.gpkg",
+    "size": 2179072,
+    "sha256": "7fc253b87640016c4ae8f6d6a0032240e4ff09fffe027f319cfcf1e05189c851",
+    "match": true
+  },
+  {
+    "name": "TOWN_復興區.gpkg",
+    "size": 135168,
+    "sha256": "f3d70e086ec9663d9b0c09f64d9493cf98c4081ab62d9a0c2f85d68f11991cd7",
+    "match": true
+  },
+  {
+    "name": "TOWN_新屋區.gpkg",
+    "size": 212992,
+    "sha256": "1246ec5c660be738da0cbd118fc6a64f8b0edd71205caa1aef1cbe7293156b64",
+    "match": true
+  },
+  {
+    "name": "TOWN_桃園區.gpkg",
+    "size": 4489216,
+    "sha256": "2103b3962a7b2399d24caf8ad86bf31ab7d259ab5b155f05f91809aacf0fbb2a",
+    "match": true
+  },
+  {
+    "name": "TOWN_楊梅區.gpkg",
+    "size": 1044480,
+    "sha256": "d3e363e84fd01ee55ea27054f3f0e3c00a022f329836c106a73da9f411c4aabe",
+    "match": true
+  },
+  {
+    "name": "TOWN_蘆竹區.gpkg",
+    "size": 2076672,
+    "sha256": "090e2c793bd49a1d4ef2cc8a3f27c1d0ad3f71238b3f30490217239972ef1658",
+    "match": true
+  },
+  {
+    "name": "TOWN_觀音區.gpkg",
+    "size": 995328,
+    "sha256": "a72dab549971c52e4c973ec50eb7d18495d71d70bcdfdb68a03cf47107b105e2",
+    "match": true
+  },
+  {
+    "name": "TOWN_龍潭區.gpkg",
+    "size": 1527808,
+    "sha256": "298c1c0120c759d9627eca43638344d7918eddc35b7d57401181c48516f1bbce",
+    "match": true
+  },
+  {
+    "name": "TOWN_龜山區.gpkg",
+    "size": 2379776,
+    "sha256": "9bec1dc1d71f4dc5bd949998f8286f126f262378c02b5dbb5a908ad9f193a340",
+    "match": true
+  },
+  {
+    "name": "中壢區.gpkg",
+    "size": 4489216,
+    "sha256": "05e9d4434bc6b1ed95414235b61a2d914d3df318fdc9128acd30966c8f114788",
+    "match": true
+  },
+  {
+    "name": "八德區.gpkg",
+    "size": 2428928,
+    "sha256": "da668ee6fc6ffbf680f6e7378fc450eca19023fd89acefbf3e7e53f9287f86f0",
+    "match": true
+  },
+  {
+    "name": "大園區.gpkg",
+    "size": 4464640,
+    "sha256": "75f6030ed937485655f5d5deaf7979b45e2312183ce394716cb4404a1d467230",
+    "match": true
+  },
+  {
+    "name": "大溪區.gpkg",
+    "size": 3125248,
+    "sha256": "439da352ba3fbc8db194bf758664fc5a151dbb1c7afc9d49a3a4c9b98bd817fe",
+    "match": true
+  },
+  {
+    "name": "平鎮區.gpkg",
+    "size": 2383872,
+    "sha256": "948aaa673c3b784e64a9a0a0f918680f40cfb7dc0a8052a2777eb811730ca86c",
+    "match": true
+  },
+  {
+    "name": "復興區.gpkg",
+    "size": 3043328,
+    "sha256": "06d9738dc34084eee93c0355de33d765f22181a444506b0fcd019f5ad9a3180c",
+    "match": true
+  },
+  {
+    "name": "新屋區.gpkg",
+    "size": 5451776,
+    "sha256": "baa535bb32a4def62d311e4e41fd54a85989fabd4488dcb50248f5b03738f7f0",
+    "match": true
+  },
+  {
+    "name": "桃園區.gpkg",
+    "size": 827392,
+    "sha256": "b789a50eb9a84e4e089dac24917c607fcc94b5914c2eba4e5b3f769b47b641cf",
+    "match": true
+  },
+  {
+    "name": "桃園市行政區.gpkg",
+    "size": 1081344,
+    "sha256": "aeed88ae15bc53956bbea3e7ebd9a3faf1bf29fc45a6bfaa4188b5333458c1bc",
+    "match": true
+  },
+  {
+    "name": "楊梅區.gpkg",
+    "size": 5394432,
+    "sha256": "66f9142a63545c6f62f1b74d69a5ec85074f50616200a7a6c1f22c67c8ca32d2",
+    "match": true
+  },
+  {
+    "name": "蘆竹區.gpkg",
+    "size": 2080768,
+    "sha256": "0a29bfa22ec27d1b1a101cdf17fb60417341102fde109d68a7dfbbd3abfeef49",
+    "match": true
+  },
+  {
+    "name": "觀音區.gpkg",
+    "size": 6868992,
+    "sha256": "aa91f4673c84e66b655e643aac191d6b84475a75a866c9e185da2b638ed312c6",
+    "match": true
+  },
+  {
+    "name": "龍潭區.gpkg",
+    "size": 3067904,
+    "sha256": "237927cfef4a3fb5fdbeb89f1e0bbcb0b7343c523c72a7cc2cca8c6b2aa3b1aa",
+    "match": true
+  },
+  {
+    "name": "龜山區.gpkg",
+    "size": 1159168,
+    "sha256": "2b4cb6da72e0488efd5aa58254b52423015f6acf611eda441159006226c8df76",
+    "match": true
+  }
+]
