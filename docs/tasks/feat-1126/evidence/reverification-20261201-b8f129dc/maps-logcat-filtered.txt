@@ -1,0 +1,1 @@
+I/AndroidRuntime( 5002): VM exiting with result code 0.

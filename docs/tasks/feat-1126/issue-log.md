@@ -28,8 +28,8 @@
 - Category: unknown
 - Verification category: unknown
 - Priority: P2
-- Status: open
-- Phase: investigation
+- Status: closed
+- Phase: verification
 - Title: MainActivity map-host test cannot observe camera-idle at the LEGACY populated extent.
 - Affected evidence: AC-003 and AC-008 map rendering/regression; not yet evidence of a product requirement contradiction.
 - Revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`; emulator `emulator-5554`, Medium_Phone, Android 16 / API 36.
@@ -38,10 +38,12 @@
 - Actual: Both attempts fail with `AssertionError: LEGACY camera should settle on the populated extent`, helper line 596 / test line 111. First four-case run: 3 PASS, 1 FAIL (`54.472s`); isolated retry: 0 PASS, 1 FAIL (`37.376s`).
 - Evidence: Original and retry instrumentation logs in `evidence/verification-20261201-c6ce41ad/`. The failure precedes snapshot capture, so no current failing map snapshot was generated. A scoped query of the last 200 logcat lines limited to Maps/runtime/test tags yielded no lines; this cannot establish whether earlier errors existed.
 - Classification: unknown. The latch failure alone does not distinguish production camera behavior, test listener coordination, or environment. Do not route it automatically to an implementation patch or lower the existing timeout/visual assertion.
-- Resolution: Pending Investigation; no third attempt, broader device exploration, or test-source modification was performed.
+- Original-round resolution: Pending Investigation; no third attempt, broader device exploration, or test-source modification was performed at that time.
 - Evidence review: camera-idle wait timed out twice before map-loaded/color assertions; current logs do not distinguish product, listener coordination, or emulator cause. No root cause can be claimed yet.
 - Investigation (2026-12-01): remains `unknown`. The failed run used existing local Maps configuration but lacks contemporaneous SDK authorization/DNS logs. A later emulator sample could not resolve `maps.google.com`, but was not synchronized with the test. A prior identical failure with a placeholder key is a competing hypothesis only. Fresh ADB diagnostics were unavailable because the local daemon could not bind its socket (`Operation not permitted`); the one test retry is already exhausted. Exact evidence blocker and hypotheses: `investigation.md`.
-- Next action: investigation.
+- Follow-up re-verification (2026-12-01): user reports the manual map check had no errors. On fixed revision `b8f129dc75b4b458a7b36c45ef0a079a383dfb0d`, the exact MainActivity map-host case passed 1/1, including camera-idle, map-loaded, and both polygon snapshot color assertions. Emulator Wi-Fi/default network were validated and `maps.google.com` resolved; scoped logs had no Maps authorization/DNS errors. The timeout is not reproduced; the cause of the original two failures remains unknown. Details: `verification.md` and `evidence/reverification-20261201-b8f129dc/`.
+- Resolution: close ISS-1126-009 as no longer blocking the current verification after a successful repeat; retain `unknown` for the historical cause. No code change.
+- Next action: verification.
 
 ## ISS-1126-007
 

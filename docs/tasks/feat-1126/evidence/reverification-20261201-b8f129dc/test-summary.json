@@ -1,0 +1,54 @@
+{
+  "fixed_revision": "b8f129dc75b4b458a7b36c45ef0a079a383dfb0d",
+  "branch": "codex/feat/feat-1126",
+  "device": {
+    "serial": "emulator-5554",
+    "model": "sdk_gphone16k_arm64",
+    "android": "16",
+    "api": 36
+  },
+  "maps_configuration": "present locally; key value withheld",
+  "network_precheck": {
+    "wifi_on": true,
+    "default_network_validated": true,
+    "maps_google_com_dns_ping": "resolved and replied"
+  },
+  "build": "PASS: :app:assembleDebug :app:assembleDebugAndroidTest; BUILD SUCCESSFUL in 45s",
+  "unit_tests": {
+    "suites": [
+      {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suite": "com.example.taoyuangutter.api.ScopeSearchFiltersTest"
+      },
+      {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suite": "com.example.taoyuangutter.map.GutterSearchOptionsTest"
+      }
+    ],
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "instrumentation": {
+    "case": "OfflinePolygonMapHostInstrumentedTest#mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers",
+    "result": "PASS",
+    "tests": 1,
+    "failures": 0,
+    "duration_seconds": 14.729,
+    "camera_idle_and_map_loaded_assertions": "passed",
+    "legacy_and_possible_snapshot_color_assertions": "passed"
+  },
+  "filtered_logcat": "No Maps SDK authorization, INVALID_ARGUMENT, DNS, or AndroidRuntime errors; normal AndroidRuntime exit 0 only",
+  "snapshot_integrity": {
+    "tracked_blobs_checked": 1056,
+    "mismatches": 0,
+    "mismatch_paths": []
+  }
+}

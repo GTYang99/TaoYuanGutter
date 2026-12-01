@@ -2,8 +2,9 @@
 
 ## Result
 
-- Classification remains `unknown`; no category or owner phase can be assigned from the available evidence.
-- Task is blocked in Investigation. No production or test source was changed.
+- The historical timeout's root cause remains `unknown`; its original failed process has no contemporaneous SDK/network diagnostic.
+- Follow-up manual testing was reported clean, and the exact map-host case passed on revision `b8f129dc75b4b458a7b36c45ef0a079a383dfb0d` with Wi-Fi/DNS working. The symptom is not reproduced and no longer blocks the current Verification round.
+- Continue Verification for the remaining acceptance criteria. No production or test source was changed.
 
 ## Evidence reviewed
 
@@ -22,15 +23,15 @@
 
 The logs and run-time observations do not distinguish these explanations. Do not change production code, weaken the timeout, or call this an environment issue on the present evidence.
 
-## Exact evidence needed to classify
+## Evidence needed to identify the historical cause
 
 - For the failed process, Maps SDK authorization/error lines and DNS/network state captured during the run, with credentials redacted; and
 - Either evidence that callback delivery succeeds with a verified authorized configuration and working DNS, or a controlled reproduction showing the callback remains absent under those conditions.
 
-The previous retry limit precludes collecting this through another attempt in this verification round. Resume only when a new authorized verification run or equivalent contemporaneous diagnostics are available.
+The historical cause cannot be established without these contemporaneous diagnostics. The focused case now passes; collect this evidence only if the timeout recurs or causal classification becomes necessary.
 
 ## Routing
 
-- Issue `ISS-1126-009` remains `unknown`; next action remains `investigation`.
+- Issue `ISS-1126-009` retains an unknown historical cause; the current rendering case passes and task routing returns to `verification`.
 - Verification stays `NOT VERIFIED` for rendering-dependent AC-003/AC-008.
 - The existing JVM evidence at revision `5cc03f932bebdc011d78a75a3640333a957f4c7f` passed 8/8 tests, but JVM tests do not exercise Google Maps renderer camera callbacks and cannot classify this failure.

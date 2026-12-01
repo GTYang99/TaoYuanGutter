@@ -1,6 +1,31 @@
 # Verification Report
 
-## Current Round — 2026-12-01, ISS-1126-008 Re-Verification
+## Focused Re-verification — 2026-12-01, ISS-1126-009
+
+**Focused result: PASS; overall feat-1126 remains NOT VERIFIED.** The user reports the manual map check completed without errors. The original MainActivity map-host case also passed once on fixed revision `b8f129dc75b4b458a7b36c45ef0a079a383dfb0d`; the earlier timeout was not reproduced. Its historical cause remains unknown.
+
+- Intake revision: `b8f129dc75b4b458a7b36c45ef0a079a383dfb0d`, branch `codex/feat/feat-1126`; worktree clean at intake. Tests ran from an immutable `/private/tmp` archive. All 1,056 committed blobs in the snapshot matched after execution.
+- Environment: `emulator-5554`, `sdk_gphone16k_arm64`, Android 16/API 36; package `com.example.taoyuangutter`. A local Maps key was configured but never printed. Before the test, Wi-Fi was on, the default network was validated, and `maps.google.com` resolved and replied to ping.
+- Build: `:app:assembleDebug :app:assembleDebugAndroidTest` — PASS (`BUILD SUCCESSFUL`, 45s).
+- Small JVM tests: `GutterSearchOptionsTest` and `ScopeSearchFiltersTest` — PASS, 8/8.
+- Focused instrumentation: `OfflinePolygonMapHostInstrumentedTest#mainActivityOfflineMapShowsAndTogglesBothGeoPackageLayers` — PASS, 1/1 in 14.729s. It passed the camera-idle wait, map-loaded wait, and both LEGACY/POSSIBLE map snapshot color assertions, after exercising host layer toggles.
+- Scoped logcat captured after clearing the emulator log buffer contained no Maps authorization, `INVALID_ARGUMENT`, DNS, or runtime errors; only the normal AndroidRuntime exit. The runner summary is `OK (1 test)`; its `INSTRUMENTATION_CODE: -1` is not used as the result signal.
+- User manual check: reported PASS, no visible error; retained as user-reported evidence, separate from the executed instrumentation result.
+- Artifacts: [focused evidence](evidence/reverification-20261201-b8f129dc/).
+
+This resolves the current camera-idle verification blocker by passing the same case on the new fixed revision. It does not prove the cause of the two earlier timeouts. AC-003's full all/partial/zero district rendering and AC-008's complete combined regression scope, as well as other previously listed acceptance criteria and hosted CI, still need their own evidence. No production or test source changed.
+
+| Focused check | Result | Evidence |
+|---|---|---|
+| User manual map check | PASS (user reported) | User reported no visible error. |
+| Debug and AndroidTest APK build | PASS | Fixed revision build completed in 45s. |
+| Two targeted JVM suites | PASS | 8 tests, 0 failures/errors/skips. |
+| MainActivity offline map-host camera/render case | PASS | Camera idle, map loaded, LEGACY and POSSIBLE snapshot color assertions passed. |
+| Original timeout root cause | NOT VERIFIED | No contemporaneous SDK/network log exists for the original failed process; current run passing does not identify the historical cause. |
+
+Resulting state: `phase: verification`, `status: verification_not_verified`, `next_action: verification`.
+
+## Prior Round — 2026-12-01, ISS-1126-008 Re-Verification
 
 **Result: NOT VERIFIED for feat-1126 as a whole.** The stale-dialog fix passes its focused emulator case and 8 related JVM tests pass. Full AC-001 cross-sheet behavior and other task gates remain unverified; ISS-1126-009 still routes to Investigation.
 

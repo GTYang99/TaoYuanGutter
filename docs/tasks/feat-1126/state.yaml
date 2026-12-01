@@ -2,8 +2,8 @@ task:
   id: feat-1126
   type: feature
 
-phase: investigation
-status: blocked
+phase: verification
+status: verification_not_verified
 
 knowledge_resolution:
   status: resolved
@@ -46,6 +46,9 @@ git:
 verification:
   result: not_verified
   category: unknown
+  fixed_revision: b8f129dc
+  manual_check: user_reported_pass
+  map_host_case: passed
   failed_acceptance_criteria: []
   not_verified_acceptance_criteria:
     - AC-001
@@ -65,6 +68,5 @@ release:
   status: pending
 
 blocking:
-  - ISS-1126-009 - Cause remains unknown: no contemporaneous Maps authorization/DNS diagnostics for the failed process, and the single retry is exhausted; see investigation.md.
   - Production cross-sheet, restart, Clear failure retention, backend integration, and hosted CI evidence remain incomplete on revision 5cc03f93.
-next_action: investigation
+next_action: verification
