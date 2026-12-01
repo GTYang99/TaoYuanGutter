@@ -1,5 +1,13 @@
 # Repository Analysis
 
+## Re-Verification Failure Analysis — 2026-12-01
+
+Verification on `c6ce41ad` confirms the Clear sheet-state issue is fixed at its tested scope, but finds ISS-1126-008 in the district dialog dismissal path. Each ordinary row tap publishes a live district selection and records host revision r1. If another source changes the canonical selection to B at r2 before the old dialog closes, the host rejects rollback to the dialog's opening set A because r1 is stale. The dialog then ignores that result and locally resets its `draft.townCodes` to A before rebuilding the fields. The host/layer/persisted selection remains B, but the search sheet shows A. This violates AC-001 and plan step 5's rule that a later external revision wins.
+
+The minimum correction is to restore the opening selection through the existing guarded host call, then derive the sheet's local town-code draft from `currentDistrictNames()` after the call. When rollback is accepted, the host reports A and ordinary Cancel behavior is preserved; when rollback is rejected, the host reports B and the stale dialog cannot overwrite the visible sheet. Add a revision-aware UI host fixture and a case that makes a newer external selection while an old dialog is open, then dismisses the dialog and checks canonical selection, summary, and next dialog checks.
+
+ISS-1126-009 remains unclassified: the MainActivity map-host test times out waiting for camera-idle twice and stops before map-loaded/color assertions. The available logs do not distinguish app behavior, listener coordination, or emulator state. Keep that issue on the `investigation` route, separate from the evidence-backed implementation root cause for AC-001.
+
 ## Verification Failure Analysis — 2026-11-30
 
 Independent Verification on `89b2ef08e577867bb859dc0cfb8a49bbf1e6bdbb` passed 31 focused JVM tests but failed AC-006 by source review, creating ISS-1126-007. The failure is in production Clear UI state reconciliation, not in the bounded-query selection: the host sends an empty applied filter request as intended, but the sheet's local draft is not guaranteed to receive the final cleared host draft.

@@ -1,5 +1,13 @@
 # Debug Fix Execution Report
 
+## Re-Verification Failure Diagnosis — ISS-1126-008 (2026-12-01)
+
+- Reviewed latest Verification report, AC-001, approved plan step 5, `GutterSearchBottomSheet` dialog dismissal, `MapWorkspaceFragment.restoreDistrictNames`, and the focused UI fixture.
+- Root cause identified by source/control-flow review: the host revision guard can reject a stale rollback, but the dialog dismiss listener then unconditionally writes the captured opening selection into its local draft and rebuilds the sheet.
+- No runtime reproduction or production/test-source change was performed in this diagnosis round.
+- Minimum fix is documented in `fix-plan.md`; Debug is complete for ISS-1126-008 and ready for `implementation_debug`.
+- ISS-1126-009 remains unknown and requires separate Investigation; the camera-idle failure stopped before the visual assertion and must not be conflated with ISS-1126-008.
+
 ## Current Debug Round — ISS-1126-007 (2026-11-30)
 
 - Reviewed Verification report and evidence, AC-006, Clear callbacks in `GutterSearchBottomSheet.kt` and `MapWorkspaceFragment.kt`, and the existing render/reload state paths.

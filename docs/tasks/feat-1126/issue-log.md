@@ -6,7 +6,7 @@
 - Verification category: implementation
 - Priority: P2
 - Status: open
-- Phase: verification
+- Phase: debug
 - Title: Unconfirmed district-dialog dismissal overwrites the visible draft with a stale opening selection.
 - Acceptance criteria: AC-001; approved plan step 5 requires a later external selection revision to win over dialog dismissal.
 - Revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`.
@@ -18,7 +18,9 @@
 - Coverage gap: The focused UI fixture at `GutterSearchBottomSheetCrashUiTest.kt:318` ignores `expectedRevision`, so its ordinary Cancel case cannot verify rejection of stale rollback or the final rendered selection after rejection.
 - Evidence: `evidence/verification-20261201-c6ce41ad/review-evidence.md`, source trace and committed line references.
 - Resolution: Pending Debug and approved fix plan. Verification made no production or test-source edits.
-- Next action: debug.
+- Root cause: host rejects stale rollback correctly, but the dismiss callback unconditionally restores the old opening district snapshot into its local draft and rebuilds fields. This leaves sheet state A while host/layer state remains newer B.
+- Minimum fix: after the guarded restore call, re-read `currentDistrictNames()` and set local `townCodes` from the host's current selection before rebuilding. Add a revision-aware fixture and stale-dismissal regression test; preserve ordinary rollback when no newer update exists.
+- Next action: implementation_debug.
 
 ## ISS-1126-009
 
@@ -26,7 +28,7 @@
 - Verification category: unknown
 - Priority: P2
 - Status: open
-- Phase: verification
+- Phase: investigation
 - Title: MainActivity map-host test cannot observe camera-idle at the LEGACY populated extent.
 - Affected evidence: AC-003 and AC-008 map rendering/regression; not yet evidence of a product requirement contradiction.
 - Revision: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`; emulator `emulator-5554`, Medium_Phone, Android 16 / API 36.
@@ -36,6 +38,7 @@
 - Evidence: Original and retry instrumentation logs in `evidence/verification-20261201-c6ce41ad/`. The failure precedes snapshot capture, so no current failing map snapshot was generated. A scoped query of the last 200 logcat lines limited to Maps/runtime/test tags yielded no lines; this cannot establish whether earlier errors existed.
 - Classification: unknown. The latch failure alone does not distinguish production camera behavior, test listener coordination, or environment. Do not route it automatically to an implementation patch or lower the existing timeout/visual assertion.
 - Resolution: Pending Investigation; no third attempt, broader device exploration, or test-source modification was performed.
+- Evidence review: camera-idle wait timed out twice before map-loaded/color assertions; current logs do not distinguish product, listener coordination, or emulator cause. No root cause can be claimed yet.
 - Next action: investigation.
 
 ## ISS-1126-007

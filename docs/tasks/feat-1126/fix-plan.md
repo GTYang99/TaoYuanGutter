@@ -1,5 +1,26 @@
 # Fix Plan — Search Sheet Selection and Expansion
 
+## Re-Verification Follow-up — ISS-1126-008 / AC-001
+
+### Minimum Scope
+
+- In the unconfirmed district-dialog dismissal branch, call the existing revision-guarded `restoreDistrictNames(openingDistricts, districtRevision)` as today.
+- After that call, read the host's current district names and project those names into the sheet's local `draft.townCodes` before rebuilding condition fields. If the host accepted rollback, this is the opening selection; if a newer external revision caused rejection, this is the newer canonical selection.
+- Preserve ordinary row-edit Cancel/Back/outside rollback when no later update exists. Keep explicit all-toggle persistence and Confirm behavior unchanged.
+
+### Regression Coverage
+
+1. Make the test host implement the same revision guard as `MapWorkspaceFragment`.
+2. Open the dialog with A, make an ordinary live edit at r1, publish a later external selection B at r2, then dismiss the old dialog. Assert host state, visible district summary, and the next dialog's checked rows all show B.
+3. Retain the ordinary unconfirmed edit rollback case and assert it restores A when no newer revision exists.
+4. Run the focused Android UI class and Debug unit/build checks; record camera-idle investigation separately.
+
+### Guardrails
+
+- Fix only local stale-state reconciliation after a guarded rollback.
+- Do not modify the host revision policy or approved selection semantics.
+- Keep ISS-1126-009 in Investigation; its two camera-idle timeouts do not establish this issue's cause.
+
 ## Verification Failure Follow-up — ISS-1126-007 / AC-006
 
 ### Minimum Scope

@@ -1,5 +1,31 @@
 # Root Cause — Search Sheet Selection and Expansion Behavior
 
+## Re-Verification Failure — ISS-1126-008 (2026-12-01)
+
+### Scope and Evidence
+
+- Task revision reviewed: `c6ce41ad9989b36d81b3ab37028ab448717f95c6`; production fix under test: `1f5b1d9f8b9d8e978654ea53654da435296e49bf`.
+- Failed acceptance criterion: AC-001. Evidence is a deterministic source/control-flow trace in the independent Verification report and `evidence/verification-20261201-c6ce41ad/review-evidence.md`; no runtime reproduction is claimed.
+- The report separately verified ISS-1126-007's sheet-level Clear fix. This new issue is about dismissal after a newer external district update.
+
+### Root Cause
+
+The district dialog captures `openingDistricts` when it opens and stores the revision returned by each live district update. When an ordinary row edit is dismissed without Confirm, `GutterSearchBottomSheet` calls `restoreDistrictNames(openingDistricts, districtRevision)`. The production host correctly rejects that rollback if a later external selection has advanced the canonical revision. However, the dialog's dismiss listener ignores whether the rollback was applied and unconditionally copies `openingDistricts` into the sheet's local `draft`, then rebuilds the condition fields.
+
+This splits state ownership: `MapOverlayController` and persisted host state retain the newer selection B, while the search sheet renders the stale dialog-opening selection A and will seed its next district dialog from A. The source defect is the unconditional local rollback after asking the host to perform a revision-guarded rollback. The revision guard protects canonical state but not the caller's UI snapshot.
+
+### Affected Code and Risk
+
+- `GutterSearchBottomSheet.kt`: district dialog dismissal around lines 416–422; unconditional opening-snapshot assignment follows the guarded host restore.
+- `MapWorkspaceFragment.kt`: `restoreDistrictNames()` around lines 780–781 correctly applies restoration only when the expected revision is still current.
+- `GutterSearchBottomSheetCrashUiTest.kt`: the host fixture's `restoreDistrictNames()` does not implement revision checking, so its ordinary Cancel test cannot detect this case.
+- Risk: changing dismissal to adopt canonical state could alter ordinary Cancel rollback only if the host is absent or restoration fails. Preserve current rollback when it is valid; use the host's current selection after guarded restore so a later external update wins.
+
+### Classification and Separate Unknown
+
+- ISS-1126-008: `implementation_regression`, P2, AC-001; route `debug` then `implementation_debug`.
+- ISS-1126-009 is different: only a camera-idle latch timeout and one retry are evidenced; no map snapshot was reached. Available evidence cannot identify a root cause. Keep it `unknown` and route to `investigation`; do not infer product or environment fault.
+
 ## Verification Failure — ISS-1126-007 (2026-11-30)
 
 ### Scope and Evidence
