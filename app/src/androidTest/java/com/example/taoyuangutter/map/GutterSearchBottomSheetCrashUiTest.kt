@@ -205,6 +205,53 @@ class GutterSearchBottomSheetCrashUiTest {
     }
 
     @Test
+    fun staleDistrictDialogDismissalKeepsNewerExternalSelectionVisible() {
+        val newerSelection = setOf("中壢區")
+        MainShellActivity.fragmentFactoryForTests = {
+            TestSearchSheetHostFragment().apply { selectAllDistricts() }
+        }
+        val scenario = ActivityScenario.launch(MainShellActivity::class.java)
+        try {
+            scenario.onActivity { findHost(it).openSearchSheet() }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                openDistrictSelector(
+                    findHost(activity).searchSheet()!!,
+                    activity.getString(R.string.gutter_search_district)
+                )
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+            // Ordinary live edit advances the dialog's revision; a later external selection advances it again.
+            onView(withText("桃園區")).inRoot(isDialog()).perform(click())
+            scenario.onActivity { activity -> findHost(activity).onDistrictNamesChanged(newerSelection) }
+            onView(withText(R.string.gutter_search_cancel)).inRoot(isDialog()).perform(click())
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+            scenario.onActivity { activity ->
+                val host = findHost(activity)
+                val sheet = host.searchSheet()!!
+                assertEquals("The newer external selection remains canonical", newerSelection, host.districtNames)
+                val fields = sheet.requireView().findViewById<android.widget.LinearLayout>(R.id.llConditionFields)
+                assertTrue(
+                    "The sheet summary must reflect the newer selection",
+                    fields.findChoiceButton(activity.getString(R.string.gutter_search_district))
+                        .contentDescription.toString().contains("中壢區")
+                )
+                openDistrictSelector(sheet, activity.getString(R.string.gutter_search_district))
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                val sheet = findHost(activity).searchSheet()!!
+                assertEquals("The next district dialog must use the newer selection", 1,
+                    sheet.visibleChoiceCheckedCountForTesting())
+            }
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
     fun clearWhenDistrictsAlreadyAllSelectedRebindsAllSelectionAndClearsDraft() {
         assertClearRebindsFinalState(selectAllInitially = true)
     }
@@ -280,6 +327,7 @@ class GutterSearchBottomSheetCrashUiTest {
     class TestSearchSheetHostFragment : Fragment(), GutterSearchBottomSheet.Host {
         var searchActive = false
         var districtNames: Set<String> = emptySet()
+        private var districtRevision = 0L
         private var draftFilters = ScopeSearchFilters(spiNum = "TEST-1124")
         var clearRequestCount = 0
             private set
@@ -309,13 +357,16 @@ class GutterSearchBottomSheetCrashUiTest {
         override fun currentDistrictNames() = districtNames
         override fun onDistrictNamesChanged(names: Set<String>): Long {
             if (names != districtNames) {
+                districtRevision++
                 districtNames = names
                 draftFilters = draftFilters.copy(townCodes = GutterSearchOptions.districtCodesForNames(names))
                 searchSheet()?.renderDraftFilters(currentDraftFilters())
             }
-            return 1L
+            return districtRevision
         }
-        override fun restoreDistrictNames(names: Set<String>, expectedRevision: Long) { districtNames = names }
+        override fun restoreDistrictNames(names: Set<String>, expectedRevision: Long) {
+            if (expectedRevision >= 0L && districtRevision == expectedRevision) onDistrictNamesChanged(names)
+        }
         override fun onSearchRequested(filters: ScopeSearchFilters) {
             searchActive = filters.hasAnyFilters()
         }

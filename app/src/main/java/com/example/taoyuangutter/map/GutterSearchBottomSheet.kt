@@ -417,8 +417,10 @@ class GutterSearchBottomSheet : BottomSheetDialogFragment() {
         }
         dialog.setOnDismissListener {
             if (isDistrictSelector && !confirmed && !allToggleUsed) {
-                host()?.restoreDistrictNames(openingDistricts, districtRevision)
-                draft = draft.copy(townCodes = GutterSearchOptions.districtCodesForNames(openingDistricts))
+                val currentHost = host()
+                currentHost?.restoreDistrictNames(openingDistricts, districtRevision)
+                val currentDistricts = currentHost?.currentDistrictNames() ?: openingDistricts
+                draft = draft.copy(townCodes = GutterSearchOptions.districtCodesForNames(currentDistricts))
                 rebuildChoiceFields()
             } else if (isDistrictSelector) {
                 draft = draft.copy(townCodes = GutterSearchOptions.districtCodesForNames(host()?.currentDistrictNames().orEmpty()))
